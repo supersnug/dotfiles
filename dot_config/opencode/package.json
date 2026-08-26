@@ -1,6 +1,6 @@
 {
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.29",
-    "@opencode-ai/plugin": "1.18.13"
+    "@opencode-ai/plugin": "1.18.23"
   }
 }

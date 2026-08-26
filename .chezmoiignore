@@ -9,6 +9,7 @@ README.md
 .config/alacritty/themes/noctalia.toml
 .config/kitty/themes/noctalia.conf
 .config/niri/noctalia.kdl
+.config/niri/cfg/display.kdl
 .config/opencode/themes/matugen.json
 
 # Neovim remains in supersnug/lazyvim-config.
