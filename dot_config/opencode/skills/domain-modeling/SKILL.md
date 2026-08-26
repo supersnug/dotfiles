@@ -1,0 +1,99 @@
+---
+name: domain-modeling
+description: Build and sharpen a project's domain model. Use when the user wants to pin down domain terminology or a ubiquitous language, record an architectural decision, or when another skill needs to maintain the domain model.
+---
+
+# Domain Modeling
+
+Actively build and sharpen the project's domain model as you design. This is the *active* discipline — challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `CONTEXT.md` for vocabulary is not this skill — that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
+
+## Invocation Context
+
+Domain Modeling retains its normal behavior when invoked directly or by a workflow other than Wayfinder.
+
+Use **Wayfinder companion mode** only when Wayfinder explicitly invokes Domain Modeling alongside Grilling, either while charting or while resolving an active issue. The mere presence of a PRD, map, or Wayfinder labels does not activate this mode.
+
+### Wayfinder companion mode
+
+Before contributing, read:
+
+- `docs/product-specification.md` as the authoritative product boundary;
+- the actual Wayfinder map as the low-resolution planning view;
+- the active grilling issue when one exists;
+- `CONTEXT.md` or the relevant entries from `CONTEXT-MAP.md`;
+- relevant ADRs; and
+- directly relevant feature, research, and increment documents.
+
+Do not run a separate interview. Grilling owns the question tree, adaptive rounds, and confirmation flow. Contribute terminology conflicts, overloaded language, domain boundaries, and concrete edge cases to the appropriate Grilling frontier. Do not bundle unrelated domain questions into a round merely because they are simultaneously available.
+
+While Wayfinder is charting, help Grilling identify domain decisions and vocabulary dependencies across the PRD without creating or resolving issues yourself. While an issue is active, stay within that issue's boundary.
+
+Update `CONTEXT.md` as soon as terminology is confirmed through Grilling. Continue to apply the ADR threshold below. Keep product behavior in the PRD or feature documents, delivery scope in increments, research in research documents, and implementation detail out of `CONTEXT.md`.
+
+Return domain changes and any qualifying ADR links to Grilling so Wayfinder can include them in the charting result or issue resolution. Do not close issues, update the map, create planning artifacts, or invoke another workflow yourself.
+
+## File structure
+
+Most repos have a single context:
+
+```
+/
+├── CONTEXT.md
+├── docs/
+│   └── adr/
+│       ├── 0001-event-sourced-orders.md
+│       └── 0002-postgres-for-write-model.md
+└── src/
+```
+
+If a `CONTEXT-MAP.md` exists at the root, the repo has multiple contexts. The map points to where each one lives:
+
+```
+/
+├── CONTEXT-MAP.md
+├── docs/
+│   └── adr/                          ← system-wide decisions
+├── src/
+│   ├── ordering/
+│   │   ├── CONTEXT.md
+│   │   └── docs/adr/                 ← context-specific decisions
+│   └── billing/
+│       ├── CONTEXT.md
+│       └── docs/adr/
+```
+
+Create files lazily — only when you have something to write. If no `CONTEXT.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+
+## During the session
+
+### Challenge against the glossary
+
+When the user uses a term that conflicts with the existing language in `CONTEXT.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y — which is it?"
+
+### Sharpen fuzzy language
+
+When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account' — do you mean the Customer or the User? Those are different things."
+
+### Discuss concrete scenarios
+
+When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
+
+### Cross-reference with code
+
+When the user states how something works, check whether the code agrees. If you find a contradiction, surface it: "Your code cancels entire Orders, but you just said partial cancellation is possible — which is right?"
+
+### Update CONTEXT.md inline
+
+When a term is resolved, update `CONTEXT.md` right there. Don't batch these up — capture them as they happen. Use the format in [CONTEXT-FORMAT.md](./CONTEXT-FORMAT.md).
+
+`CONTEXT.md` should be totally devoid of implementation details. Do not treat `CONTEXT.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+
+### Offer ADRs sparingly
+
+Only offer to create an ADR when all three are true:
+
+1. **Hard to reverse** — the cost of changing your mind later is meaningful
+2. **Surprising without context** — a future reader will wonder "why did they do it this way?"
+3. **The result of a real trade-off** — there were genuine alternatives and you picked one for specific reasons
+
+If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](./ADR-FORMAT.md).

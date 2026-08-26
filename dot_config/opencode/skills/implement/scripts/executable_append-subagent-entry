@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+  printf 'usage: %s <project/.temp/subagents.md>\n' "$0" >&2
+  exit 64
+fi
+
+ledger=$1
+case "$ledger" in
+  .temp/subagents.md | */.temp/subagents.md) ;;
+  *)
+    printf 'refusing non-coordination path: %s\n' "$ledger" >&2
+    exit 64
+    ;;
+esac
+
+payload=$(</dev/stdin)
+if [[ -z "$payload" ]]; then
+  printf 'refusing empty coordination entry\n' >&2
+  exit 64
+fi
+
+mkdir -p "$(dirname "$ledger")"
+
+# O_APPEND chooses the true EOF for the write; flock serializes complete entries.
+exec 9>>"$ledger"
+flock -x 9
+
+existing_lines=$(awk 'END { print NR }' "$ledger")
+limit=$(printf '%s\n' "$payload" | awk 'END { print NR }')
+if [[ -s "$ledger" ]]; then
+  offset=$((existing_lines + 2))
+  printf '\n' >&9
+else
+  offset=1
+fi
+printf '%s\n' "$payload" >&9
+
+end=$((offset + limit - 1))
+escaped_ledger=${ledger//\\/\\\\}
+escaped_ledger=${escaped_ledger//\"/\\\"}
+printf '{"path":"%s","offset":%d,"limit":%d,"end":%d}\n' \
+  "$escaped_ledger" "$offset" "$limit" "$end"

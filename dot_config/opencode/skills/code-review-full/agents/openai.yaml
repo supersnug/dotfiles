@@ -1,0 +1,5 @@
+interface:
+  display_name: "Full Code Review"
+  short_description: "Review an entire project on standards and spec"
+policy:
+  allow_implicit_invocation: false

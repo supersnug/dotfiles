@@ -1,0 +1,5 @@
+interface:
+  display_name: "Wayfinder"
+  short_description: "Plan PRD features and delivery increments"
+policy:
+  allow_implicit_invocation: false

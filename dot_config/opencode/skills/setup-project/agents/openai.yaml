@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup Project"
+  short_description: "Configure project planning conventions"
+policy:
+  allow_implicit_invocation: false

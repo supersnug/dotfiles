@@ -1,0 +1,109 @@
+# Migrated from Noctalia v4 settings.json for Noctalia v5.
+# Keep settings that differ from v5 defaults here; GUI changes are stored in
+# ~/.local/state/noctalia/settings.toml and take precedence over this file.
+
+[shell]
+clipboard_enabled = false
+polkit_agent = true
+telemetry_enabled = false
+time_format = "{:%H:%M}"
+
+[shell.animation]
+enabled = true
+speed = 1.0
+
+[shell.launcher]
+app_grid = false
+categories = true
+show_icons = true
+sort_by_usage = true
+
+[shell.panel]
+launcher_placement = "floating"
+launcher_position = "center"
+
+[bar.default]
+position = "top"
+background_opacity = 0.93
+# Keep the bar flush with both screen ends instead of using the v5 inset default.
+margin_ends = 0
+concave_edge_corners = false
+widget_spacing = 10
+start = [ "launcher", "clock", "cpu", "temp", "ram", "active-window" ]
+center = [ "workspaces" ]
+end = [ "tray", "notifications", "battery", "volume", "brightness", "control-center" ]
+
+[dock]
+enabled = true
+auto_hide = true
+position = "bottom"
+active_monitor_only = true
+background_opacity = 1.0
+# An auto-hidden dock should not leave an always-reserved gap above the screen edge.
+reserve_space = false
+
+[location]
+address = "Woodinville, WA"
+auto_locate = false
+
+[weather]
+enabled = true
+effects = true
+unit = "imperial"
+
+[wallpaper]
+enabled = true
+directory = "/home/sageg/Pictures/Wallpapers"
+fill_mode = "crop"
+transition = [ "fade", "disc", "stripes", "wipe", "pixelate", "honeycomb" ]
+transition_duration = 1500.0
+transition_on_startup = true
+
+[wallpaper.automation]
+enabled = false
+interval_seconds = 300
+order = "random"
+
+[theme]
+source = "builtin"
+builtin = "Noctalia"
+mode = "dark"
+wallpaper_scheme = "m3-tonal-spot"
+
+[notification]
+enable_daemon = true
+background_opacity = 1.0
+position = "top_right"
+
+[osd]
+enabled = true
+background_opacity = 1.0
+position = "top_right"
+
+[brightness]
+enable_ddcutil = false
+
+[audio]
+enable_overdrive = false
+enable_sounds = false
+
+[widget.clock]
+type = "clock"
+format = "{:%-I:%M %p %a, %b %d}"
+
+[widget.cpu]
+type = "sysmon"
+stat = "cpu_usage"
+
+[widget.temp]
+type = "sysmon"
+stat = "cpu_temp"
+
+[widget.ram]
+type = "sysmon"
+stat = "ram_used"
+
+[widget.active-window]
+type = "active_window"
+max_length = 145.0
+title_scroll = "always"
