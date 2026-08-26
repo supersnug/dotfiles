@@ -10,15 +10,22 @@ export PATH="$PATH:$HOME/.lmstudio/bin"
 
 alias oc-laptop='waypipe --no-gpu ssh laptop -- kitty -e opencode'
 alias ocd-laptop='waypipe --no-gpu ssh laptop -- env OPENCODE_ENABLE_EXA=1 OPENCODE_EXPERIMENTAL_LSP_TOOL=true opencode-desktop --ozone-platform=wayland'
-alias rcz='ssh -t laptop cage -s foot zellij'
-alias remote-cage-zellij='ssh -t laptop cage -s foot zellij'
 alias remote-opencode='waypipe --no-gpu ssh laptop -- kitty -e opencode'
 alias remote-opencode-desktop='waypipe --no-gpu ssh laptop -- env OPENCODE_ENABLE_EXA=1 OPENCODE_EXPERIMENTAL_LSP_TOOL=true opencode-desktop --ozone-platform=wayland'
+
+_remote_cage_zellij() {
+  ssh laptop 'runtime=/run/user/$UID; sockets=($runtime/niri.*.sock(N)); (( $#sockets )) || { print -u2 "No active Niri socket found"; exit 1; }; display=${sockets[1]:t}; display=${display#niri.}; display=${display%%.*}; XDG_RUNTIME_DIR=$runtime WAYLAND_DISPLAY=$display exec cage -s foot zellij'
+}
 {{- else if eq .chezmoi.hostname "arch-land" }}
 alias oc-desktop='waypipe --no-gpu ssh desktop -- kitty -e opencode'
 alias ocd-desktop='waypipe --no-gpu ssh desktop -- env OPENCODE_ENABLE_EXA=1 OPENCODE_EXPERIMENTAL_LSP_TOOL=true opencode-desktop --ozone-platform=wayland'
-alias rcz='ssh -t desktop cage -s foot zellij'
-alias remote-cage-zellij='ssh -t desktop cage -s foot zellij'
 alias remote-opencode='waypipe --no-gpu ssh desktop -- kitty -e opencode'
 alias remote-opencode-desktop='waypipe --no-gpu ssh desktop -- env OPENCODE_ENABLE_EXA=1 OPENCODE_EXPERIMENTAL_LSP_TOOL=true opencode-desktop --ozone-platform=wayland'
+
+_remote_cage_zellij() {
+  ssh desktop 'runtime=/run/user/$UID; sockets=($runtime/niri.*.sock(N)); (( $#sockets )) || { print -u2 "No active Niri socket found"; exit 1; }; display=${sockets[1]:t}; display=${display#niri.}; display=${display%%.*}; XDG_RUNTIME_DIR=$runtime WAYLAND_DISPLAY=$display exec cage -s foot zellij'
+}
 {{- end }}
+
+alias rcz='_remote_cage_zellij'
+alias remote-cage-zellij='_remote_cage_zellij'
