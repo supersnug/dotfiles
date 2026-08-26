@@ -6,8 +6,12 @@ export OPENCODE_EXPERIMENTAL_LSP_TOOL=true
 export PATH="$PATH:$HOME/.lmstudio/bin"
 
 alias oc-laptop='waypipe --no-gpu ssh laptop -- kitty -e opencode'
+alias ocd-laptop='waypipe --no-gpu ssh laptop -- env OPENCODE_ENABLE_EXA=1 OPENCODE_EXPERIMENTAL_LSP_TOOL=true opencode-desktop'
 alias remote-opencode='waypipe --no-gpu ssh laptop -- kitty -e opencode'
+alias remote-opencode-desktop='waypipe --no-gpu ssh laptop -- env OPENCODE_ENABLE_EXA=1 OPENCODE_EXPERIMENTAL_LSP_TOOL=true opencode-desktop'
 {{- else if eq .chezmoi.hostname "arch-land" }}
 alias oc-desktop='waypipe --no-gpu ssh desktop -- kitty -e opencode'
+alias ocd-desktop='waypipe --no-gpu ssh desktop -- env OPENCODE_ENABLE_EXA=1 OPENCODE_EXPERIMENTAL_LSP_TOOL=true opencode-desktop'
 alias remote-opencode='waypipe --no-gpu ssh desktop -- kitty -e opencode'
+alias remote-opencode-desktop='waypipe --no-gpu ssh desktop -- env OPENCODE_ENABLE_EXA=1 OPENCODE_EXPERIMENTAL_LSP_TOOL=true opencode-desktop'
 {{- end }}
