@@ -9,10 +9,10 @@ disable-model-invocation: true
 Scaffold the per-repository configuration and directories that the engineering workflow assumes:
 
 - **Issue tracker** — where Wayfinder maps and issues live
-- **Planning directories** — `docs/features/`, `docs/research/`, and `docs/increments/`
+- **Planning directories** — `docs/features/`, `docs/research/`, and `docs/increments/`; split PRD details may later live under `docs/prd/`
 - **Domain docs** — where `CONTEXT.md` and ADRs live, and the consumer rules for reading them
 
-This setup does not create, validate, or require `docs/product-specification.md`. It is normally run before the PRD or any planning artifacts exist. It creates the planning directories but leaves their contents to Wayfinder, research, and `to-universal`.
+This setup does not create, inspect, validate, or require the PRD root or `docs/prd/`. It is normally run before the PRD or any planning artifacts exist. Brainstorming or Brownfield creates `docs/prd/` lazily only when the user approves a split PRD; setup creates the other planning directories and leaves their contents to Wayfinder, research, and `to-universal`.
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -27,7 +27,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `CONTEXT.md` and `CONTEXT-MAP.md` at the repo root
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/` — does this skill's prior output already exist?
-- `docs/features/`, `docs/research/`, and `docs/increments/` — which planning directories already exist?
+- `docs/features/`, `docs/research/`, and `docs/increments/` — which planning directories already exist? Do not inspect PRD contents or enumerate `docs/prd/`.
 - `.scratch/` — sign that a local-markdown issue tracker convention is already in use
 - Monorepo signals — a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. Present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
 
@@ -96,7 +96,7 @@ The block:
 
 ### Planning docs
 
-Wayfinder plans from `docs/product-specification.md`; feature plans live in `docs/features/`, research in `docs/research/`, and strictly formatted increments in `docs/increments/`.
+Wayfinder plans from the complete PRD rooted at `docs/product-specification.md`; large products may have root-indexed domain details under `docs/prd/`. Feature plans live in `docs/features/`, research in `docs/research/`, and strictly formatted increments in `docs/increments/`.
 
 ### Domain docs
 

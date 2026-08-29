@@ -61,5 +61,5 @@ When present, every listed project-relative path belongs to Implement's authorit
 - Every exact source path exists and remains inside the project root.
 - `Sources` contains exactly one increment link and zero or more individual `docs/research/` file links; no other path type is valid there.
 - Never follow a symlink or path escape into a forbidden source.
-- Paths listed in `Low-Priority Sources` and `Authoritative Sources` must be regular files in allowed directories, must not overlap, and must not point to the PRD, generated files, or anything under `docs/features/`, `docs/increments/`, or `docs/research/`.
+- Paths listed in `Low-Priority Sources` and `Authoritative Sources` must be regular files in allowed directories, must not overlap, and must not point to `docs/product-specification.md`, anything under `docs/prd/`, generated files, or anything under `docs/features/`, `docs/increments/`, or `docs/research/`.
 - Implement reports structural or manifest errors and stops; it never repairs generated output.

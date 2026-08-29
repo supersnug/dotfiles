@@ -82,12 +82,12 @@ If the caller chooses another directory, keep every file clearly marked as throw
 
 Before building, load:
 
-- `docs/product-specification.md` as the authoritative product boundary;
+- the complete validated PRD corpus defined by [`PRD-CORPUS.md`](../brainstorming/PRD-CORPUS.md) as the co-authoritative product boundary;
 - the actual Wayfinder map;
 - the active prototype issue; and
 - directly relevant feature, research, increment, and domain documents.
 
-Wayfinder supplies or approves the issue question and completion condition. Keep the experiment inside that boundary and under `.temp/prototypes/<issue-slug>/`. Do not modify production source, planning documents, or tracker state.
+Wayfinder supplies or approves the issue question and completion condition. Keep the experiment inside the complete PRD boundary and under `.temp/prototypes/<issue-slug>/`. Cite exact root or detail requirements that constrain the experiment. Do not modify production source, planning documents, or tracker state.
 
 After human evaluation, return:
 
@@ -95,7 +95,7 @@ After human evaluation, return:
 - the verdict and reasoning;
 - accepted and rejected behavior;
 - caveats or unresolved questions;
-- behavior or planning artifacts affected by the result; and
+- exact PRD members and other planning artifacts affected by the result; and
 - the exact scratch path awaiting cleanup.
 
 The verdict alone is durable when the prototype only supplied disposable learning. Recommend a feature-document update when the result establishes reusable product behavior, an interaction contract, a state model, or detail needed by later issues or implementation. If it is unclear whether a document is warranted, ask the user before cleanup.

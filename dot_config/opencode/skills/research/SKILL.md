@@ -120,7 +120,7 @@ Do not assume `docs/research/`, a PRD, an issue tracker, or Wayfinder exists.
 
 Before planning execution, load:
 
-- `docs/product-specification.md`;
+- the complete validated PRD corpus defined by [`PRD-CORPUS.md`](../brainstorming/PRD-CORPUS.md);
 - the actual Wayfinder map;
 - every selected research issue;
 - directly relevant feature, increment, domain, and prior research documents; and
@@ -135,6 +135,8 @@ Wayfinder research tasks always use isolated branches and artifacts:
 5. Execute one ready issue in the main session or multiple independent ready issues in parallel Research workers.
 6. Commit only that issue's research artifact on its assigned branch. Do not commit unrelated worktree changes.
 7. Return the issue name, direct answer, limitations, branch, commit hash, artifact path, and any newly discovered research dependencies.
+
+The main Wayfinder research session must account for the complete PRD boundary. A dedicated Research worker receives the exact PRD member paths relevant to its bounded question plus the product-wide root constraints; it must not independently enumerate the corpus. Cite exact PRD paths and locations for claims about accepted scope or behavior.
 
 The main session validates every worker return before using it. Wayfinder owns issue comments, closure, map updates, dependency wiring, and deliberate integration of research commits.
 

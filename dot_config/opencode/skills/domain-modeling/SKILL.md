@@ -17,7 +17,7 @@ Use **Wayfinder companion mode** only when Wayfinder explicitly invokes Domain M
 
 Before contributing, read:
 
-- `docs/product-specification.md` as the authoritative product boundary;
+- the complete validated PRD corpus defined by [`PRD-CORPUS.md`](../brainstorming/PRD-CORPUS.md) as the co-authoritative product boundary;
 - the actual Wayfinder map as the low-resolution planning view;
 - the active grilling issue when one exists;
 - `CONTEXT.md` or the relevant entries from `CONTEXT-MAP.md`;
@@ -26,7 +26,7 @@ Before contributing, read:
 
 Do not run a separate interview. Grilling owns the question tree, adaptive rounds, and confirmation flow. Contribute terminology conflicts, overloaded language, domain boundaries, and concrete edge cases to the appropriate Grilling frontier. Do not bundle unrelated domain questions into a round merely because they are simultaneously available.
 
-While Wayfinder is charting, help Grilling identify domain decisions and vocabulary dependencies across the PRD without creating or resolving issues yourself. While an issue is active, stay within that issue's boundary.
+While Wayfinder is charting, help Grilling identify domain decisions and vocabulary dependencies across every PRD member without creating or resolving issues yourself. While an issue is active, stay within that issue's boundary and cite exact owning detail paths when behavior or terminology is affected.
 
 Update `CONTEXT.md` as soon as terminology is confirmed through Grilling. Continue to apply the ADR threshold below. Keep product behavior in the PRD or feature documents, delivery scope in increments, research in research documents, and implementation detail out of `CONTEXT.md`.
 

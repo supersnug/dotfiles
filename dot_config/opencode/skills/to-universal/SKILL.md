@@ -1,6 +1,6 @@
 ---
 name: to-universal
-description: Generate docs/.generated from one docs/increments Markdown file, the PRD as supplementary context, relevant docs/features files, user-supplied sources, and all docs/research files. Use when asked to expand, synthesize, or generate implementation documentation for a specific increment.
+description: Generate docs/.generated from one docs/increments Markdown file, the complete PRD corpus as supplementary context, relevant docs/features files, user-supplied sources, and all docs/research files. Use when asked to expand, synthesize, or generate implementation documentation for a specific increment.
 disable-model-invocation: true
 ---
 
@@ -14,6 +14,8 @@ Turn one explicit increment into a navigable, implementation-ready documentation
 - [FEATURE-FILE-UNIVERSAL-FORMAT.md](./FEATURE-FILE-UNIVERSAL-FORMAT.md) for dynamically named implementation files and custom extensions.
 
 The three generated-output formats are To Universal's sole authoring and validation authorities for their document types. The increment contract governs strict input recognition and extraction without authoring or editing the source increment. Source feature and research files have no prescribed format.
+
+Before discovering PRD context, read and apply [the shared PRD corpus contract](../brainstorming/PRD-CORPUS.md). A present PRD means the validated root plus every recursively discovered detail member, never the root alone.
 
 ## Required Input
 
@@ -38,7 +40,7 @@ Planning and built-in authority paths are reserved and never enter classified ad
 - `docs/research/**/*.md` remains research corpus under root `Sources`, regardless of how the user labels it;
 - `docs/features/**` remains source-feature input and may be read only through increment relevance;
 - `docs/increments/**` remains source-increment provenance;
-- `docs/.generated/**` remains reserved output. `docs/product-specification.md` remains reserved built-in supplementary generation context and is treated as authoritative later by Implement. Neither path enters a classified additional-source section.
+- `docs/.generated/**` remains reserved output. `docs/product-specification.md` and every `docs/prd/**/*.md` member remain reserved built-in supplementary generation context and are treated as authoritative later by Implement. No PRD member enters a classified additional-source section.
 
 If the user attempts to classify a reserved path as an additional source, omit that classification, preserve its built-in role, and report the normalization. A reserved path may never appear in `Low-Priority Sources` or `Authoritative Sources`.
 
@@ -49,7 +51,7 @@ Before reading or linking any increment, feature, research, PRD, or additional-s
 Read:
 
 1. The selected increment.
-2. All of `docs/product-specification.md` when it exists.
+2. The complete validated PRD corpus when its root exists. Reject an invalid or orphaned corpus rather than reading only a subset.
 3. Every `*.md` file recursively under `docs/research/`, if that directory exists, recording the exact sorted path list used for this generation.
 4. Every user-supplied source marked supplementary, whether authoritative or non-authoritative.
 5. Only increment-relevant `*.md` files recursively under `docs/features/`.
@@ -76,7 +78,7 @@ If relevance remains materially ambiguous, show the proposed feature set and the
 ## Synthesize
 
 - The increment controls delivery scope and deferrals.
-- The PRD, when present, is built-in supplementary generation context. Read and incorporate it where relevant, but do not let it widen the selected increment's scope or override the increment's explicit boundaries. Do not classify or link it in any root source section. Its authoritative status belongs to the downstream Implement workflow, not To Universal's generation decisions.
+- The complete PRD corpus, when present, is built-in supplementary generation context. Read and incorporate every member where relevant, but do not let it widen the selected increment's scope or override the increment's explicit boundaries. Do not classify or link a member in any root source section. Its authoritative status belongs to the downstream Implement workflow, not To Universal's generation decisions.
 - Feature sources control ownership, boundaries, and accepted product behavior within that scope.
 - Research remains distinguishable from accepted requirements.
 - Preserve source domain language.
@@ -97,10 +99,11 @@ Create an internal manifest before writing. Record:
 - Root-to-feature and feature-to-detail navigation links.
 - User-supplied source paths, their authority and supplementary input-axis values, whether they may be read, and their exclusive generated root section.
 - The exact sorted research-file path list read during this generation for root `Sources`.
+- The exact sorted PRD corpus path list read as reserved built-in supplementary context.
 
-If the user marks a source authoritative, link it only under `Authoritative Sources`. Generated files are reserved output and the PRD is reserved built-in supplementary context; neither appears in this section. If the user supplies either as an authoritative source, preserve its built-in role, omit the duplicate classification, and note the normalization in the final response. Abort on a missing authoritative path. Omit the section when no valid additional authority remains. Supplementary authoritative sources may be read and incorporated; non-supplementary authoritative sources are link-only. Both have identical generated placement.
+If the user marks a source authoritative, link it only under `Authoritative Sources`. Generated files are reserved output and every PRD corpus member is reserved built-in supplementary context; neither appears in this section. If the user supplies either as an authoritative source, preserve its built-in role, omit the duplicate classification, and note the normalization in the final response. Abort on a missing authoritative path. Omit the section when no valid additional authority remains. Supplementary authoritative sources may be read and incorporated; non-supplementary authoritative sources are link-only. Both have identical generated placement.
 
-If the user supplies a non-authoritative source, link it only under `Low-Priority Sources`. Generated files and the PRD retain their built-in roles and can never belong there; omit and report such invalid classifications. Abort on a missing path. Omit the section when no valid non-authoritative source remains. Regular supplementary sources may be read and incorporated; non-supplementary low-priority sources are link-only. Both have identical generated placement.
+If the user supplies a non-authoritative source, link it only under `Low-Priority Sources`. Generated files and every PRD corpus member retain their built-in roles and can never belong there; omit and report such invalid classifications. Abort on a missing path. Omit the section when no valid non-authoritative source remains. Regular supplementary sources may be read and incorporated; non-supplementary low-priority sources are link-only. Both have identical generated placement.
 
 If the user specifies a regular supplementary source without marking it authoritative, record authority `no`, supplementary `yes`, read it, and link it only under `Low-Priority Sources`.
 
@@ -146,10 +149,10 @@ Also verify:
 - Generated content respects increment boundaries and deferrals.
 - Only dynamic feature files use custom extensions.
 - Every extension registry entry has exactly one matching H2 section in registry order, and every extension H2 was declared.
-- No source file changed during the run.
+- No source file, including any PRD corpus member, changed during the run.
 
 Fix generated-content failures and rerun the complete validation. Never weaken a format or omit required information merely to pass.
 
 ## Report
 
-After success, report the selected increment, generated feature directories and file counts, custom extensions created or that none were needed, user-supplied paths placed in each classified root section, which inputs were read as supplementary during generation versus linked only, and confirmation that structure, links, traceability, and scope checks passed. Do not reproduce generated documents in chat.
+After success, report the selected increment, exact PRD corpus paths read or its absence, generated feature directories and file counts, custom extensions created or that none were needed, user-supplied paths placed in each classified root section, which inputs were read as supplementary during generation versus linked only, and confirmation that structure, links, traceability, and scope checks passed. Do not reproduce generated documents in chat.

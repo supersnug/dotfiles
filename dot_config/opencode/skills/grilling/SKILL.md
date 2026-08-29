@@ -94,12 +94,12 @@ When the active Implement orchestrator invokes Grilling, it must provide:
 - `RUN_ID` and current implementation phase;
 - the exact decision or ambiguity to resolve;
 - applicable `.temp/subagents.md` spans when ledger evidence defines the question;
-- complete authoritative and supplementary manifests with per-path read statuses;
+- complete authoritative and supplementary manifests with per-path read statuses, including every PRD corpus member or approved complete-absence evidence;
 - the implementation work, acceptance evidence, or phase transition blocked by the decision.
 
 If a required input is missing, return `invalid-implement-invocation` with the missing field names. Do not fall back to general context.
 
-Keep the question tree inside the supplied implementation decision. Read only the context needed to resolve it. Never read, search, quote, summarize, or inspect contents under `docs/features/` or `docs/increments/`. Treat every present authoritative-manifest member as co-authoritative, report a material conflict rather than choosing a winner, and treat every supplementary-manifest member as equal non-authoritative context that cannot create, widen, or override requirements.
+Keep the question tree inside the supplied implementation decision. Read only the context needed to resolve it. Never read, search, quote, summarize, or inspect contents under `docs/features/` or `docs/increments/`. Read `docs/prd/` only through exact paths in the supplied authoritative manifest and never rediscover the corpus. Treat every present authoritative-manifest member as co-authoritative, report a material conflict rather than choosing a winner, and treat every supplementary-manifest member as equal non-authoritative context that cannot create, widen, or override requirements.
 
 Do not reopen settled product decisions, broaden implementation scope, choose a phase transition, edit implementation or documentation, write the coordination ledger, invoke another skill, launch a subagent, or perform the resulting work. When repository evidence can answer a factual question, investigate it instead of asking the user. Grill only the unresolved intent, behavior, boundary, tradeoff, or success condition supplied by the orchestrator.
 
@@ -112,13 +112,13 @@ When the active Update orchestrator invokes Grilling, it must provide:
 - the current Update phase and whether this is the initial or a repair pass;
 - the exact decision, ambiguity, or material conflict to resolve;
 - the user's authoritative invocation text and current acceptance conditions;
-- every individually selected documentation path and its role;
+- every exact selected or root-expanded documentation path and its role;
 - the implementation or verification work blocked by the decision; and
 - relevant project paths, findings, commands, and evidence.
 
 If a required input is missing, return `invalid-update-invocation` with the missing field names. Do not fall back to general or Implement context.
 
-Keep the question tree inside the supplied Update decision. Read only the context needed to resolve it. Under `docs/`, read applicable `docs/agents/` instructions and only the exact individually selected `docs/product-specification.md`, `docs/features/...`, or `docs/research/...` files supplied by the orchestrator. Do not enumerate documentation directories, discover adjacent files, or follow documentation links. Treat the invocation text as authoritative and selected docs as supplementary; report a material conflict instead of choosing a winner.
+Keep the question tree inside the supplied Update decision. Read only the context needed to resolve it. Under `docs/`, read applicable `docs/agents/` instructions and only the exact `docs/product-specification.md`, `docs/prd/...`, `docs/features/...`, `docs/research/...`, or other documentation paths supplied by the orchestrator's immutable selection manifest. The orchestrator has already expanded a selected PRD root; do not enumerate documentation directories, discover adjacent files, or follow documentation links yourself. Treat the invocation text as authoritative and selected docs as supplementary; report a material conflict instead of choosing a winner.
 
 Do not broaden scope, choose a phase transition, edit files, invoke another skill, launch a subagent, commit, or perform the resulting work. Investigate discoverable repository facts instead of asking the user. Grill only unresolved intent, behavior, boundaries, tradeoffs, conflicts, or success conditions.
 
@@ -128,7 +128,7 @@ After confirmation, return a structured Update resolution containing the accepte
 
 When Wayfinder explicitly invokes Grilling:
 
-1. Load `docs/product-specification.md` as the authoritative product boundary.
+1. Read [the shared PRD corpus contract](../brainstorming/PRD-CORPUS.md), validate the root and every detail member, and load the complete corpus as the co-authoritative product boundary.
 2. Load the actual Wayfinder map as the low-resolution planning view.
 3. Determine whether Wayfinder is charting or resolving an active issue.
 4. Coordinate with `/domain-modeling` as a companion discipline. Domain terminology conflicts and edge cases join the appropriate Grilling frontier rather than starting a second interview.
@@ -143,7 +143,7 @@ When Wayfinder explicitly invokes Grilling:
 
 ### While resolving an issue
 
-1. Load the active grilling issue and directly relevant feature, research, increment, and domain documents.
+1. Reload the complete PRD corpus, then load the active grilling issue and directly relevant feature, research, increment, and domain documents.
 2. Keep the question tree inside the active issue. Do not reopen unrelated PRD decisions or expand the destination.
 3. When the issue cannot be resolved without research or a prototype, follow Wayfinder's supporting-issue rules. Resolve required support, bring its results back into this question tree, and continue the same grilling issue.
 4. Leave research or prototypes that are consequences of the accepted answer for later, as Wayfinder requires.

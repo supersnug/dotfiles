@@ -1,12 +1,12 @@
 ---
 name: wayfinder
-description: Plan delivery of a large product from docs/product-specification.md through grilling, research, and prototype issues, feature plans, and strictly formatted increments.
+description: Plan delivery of a large product from the complete PRD rooted at docs/product-specification.md through grilling, research, and prototype issues, feature plans, and strictly formatted increments.
 disable-model-invocation: true
 ---
 
-Wayfinder plans a product too large for one agent session. It does not begin with a completely uncharted idea: `docs/product-specification.md` is the authoritative product target and acceptance boundary. Wayfinding turns that PRD into a shared map of high-level grilling decisions, supporting research and prototypes, planned features, and an ordered path of usable increments from core functionality to full releases.
+Wayfinder plans a product too large for one agent session. It does not begin with a completely uncharted idea: the complete PRD rooted at `docs/product-specification.md` is the authoritative product target and acceptance boundary. Before reading it, load and follow [the shared PRD corpus contract](../brainstorming/PRD-CORPUS.md). Wayfinding turns that PRD into a shared map of high-level grilling decisions, supporting research and prototypes, planned features, and an ordered path of usable increments from core functionality to full releases.
 
-The PRD fixes the destination. Do not use Wayfinder to invent a replacement destination, reduce the accepted target, or treat an intermediate release as a new product definition. If `docs/product-specification.md` is missing, stop and ask the user for it rather than charting from a loose idea.
+The complete PRD corpus fixes the destination. Do not use Wayfinder to invent a replacement destination, reduce the accepted target, or treat an intermediate release as a new product definition. If the root is missing or the corpus is structurally invalid, stop and report the exact missing, orphaned, broken, or conflicting members rather than charting from a loose or partial idea.
 
 ## Plan, don't do
 
@@ -18,11 +18,11 @@ Every map and decision issue has a **name** — its title. In everything the hum
 
 ## Brainstorming
 
-Wayfinder itself must not invoke the /brainstorming skill. /brainstorming is a manually invoked workflow that creates or substantially revises `docs/product-specification.md` before Wayfinder begins; it is not a step executed by Wayfinder. Within Wayfinder, always use /grilling and /domain-modeling to explore the existing PRD, chart remaining decisions, resolve planning issues, and make informed decisions.
+Wayfinder itself must not invoke the /brainstorming skill. /brainstorming is a manually invoked workflow that creates or substantially revises the PRD corpus before Wayfinder begins; it is not a step executed by Wayfinder. Within Wayfinder, always use /grilling and /domain-modeling to explore the existing PRD, chart remaining decisions, resolve planning issues, and make informed decisions.
 
 ## The Map
 
-The map is a single issue on this repo's issue tracker, labelled `wayfinder:map` — the canonical index for the planning effort. It is anchored to `docs/product-specification.md`. Its child issues are high-level grilling decisions and the research or prototype questions that support them.
+The map is a single issue on this repo's issue tracker, labelled `wayfinder:map` — the canonical index for the planning effort. It is anchored to the PRD root at `docs/product-specification.md`, which indexes any split-layout details. Its child issues are high-level grilling decisions and the research or prototype questions that support them.
 
 The map is an **index**, not a store. Detailed product behavior remains in the PRD and feature documents, research findings remain in research documents, and release boundaries remain in increment documents. The map points to those artifacts and gists resolved decisions without duplicating their detail.
 
@@ -96,7 +96,7 @@ Only do that when the supporting work is required to answer the currently loaded
 
 ### Planned features
 
-Write each planned feature under `docs/features/`. Feature documents have no Wayfinder-specific format: use whatever structure communicates that feature clearly and respect any existing repository convention. A feature document must remain consistent with `docs/product-specification.md`; it refines a slice of the PRD but cannot redefine it. Do not create a GitHub issue merely to represent a feature.
+Write each planned feature under `docs/features/`. Feature documents have no Wayfinder-specific format: use whatever structure communicates that feature clearly and respect any existing repository convention. A feature document must remain consistent with every applicable PRD member; it refines a delivery-oriented slice of the product domains but cannot redefine them. Do not create a GitHub issue merely to represent a feature.
 
 ### Research
 
@@ -157,11 +157,11 @@ Two modes. Either way, **never load or resolve more than one grilling issue per 
 
 ### Chart the map
 
-User invokes against the product defined by `docs/product-specification.md`.
+User invokes against the product defined by the complete PRD corpus.
 
-1. **Load the destination.** Read the complete PRD and treat it as authoritative. Inspect existing `docs/features/`, `docs/research/`, `docs/increments/`, and relevant open and closed Wayfinder issues before proposing new work. Ignore superseded maps or submaps unless the user explicitly names them.
+1. **Load the destination.** Validate and read the root plus every discovered detail member and treat them as one co-authoritative PRD. Build a path-and-requirement coverage view so no domain member is hidden behind the root summary. Inspect existing `docs/features/`, `docs/research/`, `docs/increments/`, and relevant open and closed Wayfinder issues before proposing new work. Ignore superseded maps or submaps unless the user explicitly names them.
 2. **Map the remaining decisions.** Run `/grilling` and `/domain-modeling` breadth-first across feature boundaries, required research, useful prototypes, and delivery sequencing. Distinguish high-level human decisions, focused investigations, and prototype questions from artifacts that can simply be written.
-3. **Create or update the map** (label `wayfinder:map`): link the PRD, preserve accepted decisions, index existing planning artifacts, and sketch genuinely dependent areas into **Not yet specified**.
+3. **Create or update the map** (label `wayfinder:map`): link the PRD root and directly relevant detail members, preserve accepted decisions, index existing planning artifacts, and sketch genuinely dependent areas into **Not yet specified**.
 4. **Create the issues that are precise now** as children of the map: high-level human decisions labelled `wayfinder:grilling`, focused investigations labelled `wayfinder:research`, and concrete reaction questions labelled `wayfinder:prototype`. Then wire blocking edges in a second pass. Do not create issue-per-feature or issue-per-increment plans, generic task issues, or issues for routine document edits.
 5. **Resolve ready research.** Claim every research issue before work begins. If exactly one unblocked research issue is ready, run `/research` directly. If multiple independent research issues are ready, launch one dedicated Research worker per issue concurrently; every worker invokes `/research`. Give each issue a separate `research/<name>` branch, worktree, and `docs/research/` artifact, and require a commit. Process dependent research in later rounds.
 6. **Record research resolutions.** For each completed research issue, post the direct answer, limitations, branch, commit, and document link as a resolution comment; close the issue; and append its linked gist to the map's Decisions-so-far. Wire any newly exposed dependencies or issues without resolving HITL work.
@@ -174,7 +174,7 @@ If the PRD, existing feature plans, and increments already make the whole delive
 User invokes with a map (URL or number). Issues are **optional** — without any named issues, choose from the frontier under the loading rules above.
 
 1. Load the **map** — the low-resolution view of the planning effort, not every issue body.
-2. Load `docs/product-specification.md` and the directly relevant feature, research, and increment documents as supporting context.
+2. Reload and validate the complete PRD corpus, then load the directly relevant feature, research, and increment documents as supporting context. Surface material PRD corpus changes since charting before resolving issues.
 3. Choose the loaded issue set. If the user named issues, use them if they satisfy the loading rules. Otherwise take the first frontier grilling issue, or one or more frontier research/prototype issues when no grilling issue is being worked. **Claim each issue** before doing work on it; claim a supporting issue created mid-session before resolving it.
 4. Resolve each issue according to type: use `/grilling` and `/domain-modeling` for the single grilling issue, `/research` for research issues, and `/prototype` in Wayfinder context with live human reaction for prototype issues. Run one ready research issue in the main session or multiple independent ready research issues concurrently in dedicated Research workers. Research informs HITL work but never substitutes for the human's answer.
 5. While grilling, create and load one or more supporting research/prototype issues if the grilling cannot be completed without their results. Run one required research issue directly or fan multiple independent required research issues out to dedicated Research workers. Build required prototypes under unique `.temp/prototypes/` directories and obtain the human's verdict. Return all required findings and verdicts to the same conversation, then continue grilling until the original issue is resolved. Do not resolve research/prototype issues that are merely follow-ups produced by the grilling decision.

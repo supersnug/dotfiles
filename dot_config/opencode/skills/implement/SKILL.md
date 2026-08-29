@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement docs/.generated with docs/product-specification.md through coordinated coding, testing, repair, runtime review, and final code review. Use when asked to implement generated universal feature documentation.
+description: Implement docs/.generated with the complete PRD corpus rooted at docs/product-specification.md through coordinated coding, testing, repair, runtime review, and final code review. Use when asked to implement generated universal feature documentation.
 disable-model-invocation: true
 ---
 
@@ -17,19 +17,22 @@ Before inspecting generated documents, read these local read and validation auth
 - [GLOBAL-UNIVERSAL-FORMAT.md](./GLOBAL-UNIVERSAL-FORMAT.md)
 - [FEATURE-UNIVERSAL-FORMAT.md](./FEATURE-UNIVERSAL-FORMAT.md)
 - [FEATURE-FILE-UNIVERSAL-FORMAT.md](./FEATURE-FILE-UNIVERSAL-FORMAT.md)
+- [PRD-CORPUS.md](../brainstorming/PRD-CORPUS.md)
 
 Implement has no increment format and must not load Wayfinder's or To Universal's increment format. It may check exact generated links into `docs/increments/` and `docs/features/` for existence and regular-file type, but may not open, glob, search, enumerate, or follow symlinks into those directories.
 
 Build and preserve exactly two downstream source manifests:
 
-1. The **authoritative manifest** contains every regular file under `docs/.generated/`, the PRD or its approved-absence status, and every path listed in the root universal's optional `Authoritative Sources` section.
+1. The **authoritative manifest** contains every regular file under `docs/.generated/`, every member of the validated PRD corpus or its approved complete-absence status, and every path listed in the root universal's optional `Authoritative Sources` section.
 2. The **supplementary manifest** contains every exact `docs/research/` file linked in the root universal's `Sources` section and every path listed in its optional `Low-Priority Sources` section. Do not add research files that appeared after generation.
 
 The supplementary distinctions To Universal used while generating files are intentionally absent. Implement never infers or reconstructs whether a listed source was read during generation. A path may occur only once and in only one additional-source section; duplicates or authoritative/supplementary overlap are structural errors.
 
 Treat `docs/.generated/` as the implementation specification, not as generated output to rewrite. Do not invoke `to-universal` or modify the generated tree during implementation.
 
-`docs/product-specification.md` is the project requirements document (PRD). It has no universal format and must not be validated against one.
+`docs/product-specification.md` and every valid `docs/prd/**/*.md` detail form the project requirements document (PRD). They have no universal format, but their membership, paths, root links, and co-authority must validate against `PRD-CORPUS.md`.
+
+The PRD corpus is immutable input for the complete Implement run. Neither the orchestrator nor a subagent may create, edit, move, delete, or format the root or any `docs/prd/` member. Exclude every PRD path from editable scopes and migration allowlists. A requested PRD change blocks the run for an external PRD revision and a fresh Phase 0; it is never an implementation repair.
 
 Neither the orchestrator nor any subagent may read, search, quote, summarize, or otherwise inspect file contents under `docs/features/` or `docs/increments/`. Do not use shell commands, Git commands, scripts, symlinks, or indirect tooling to bypass this rule. Generated documents may link to those sources; checking that a linked path exists is allowed, but opening its contents is not.
 
@@ -37,6 +40,26 @@ Source priority is:
 
 1. Every present member of the authoritative manifest is co-authoritative. No authoritative member silently overrides another. If two materially conflict, stop and ask the user to resolve the conflict.
 2. Every member of the supplementary manifest has equal supplementary priority. It may clarify accepted requirements but may not override an authority, create a required behavior by itself, or widen implementation scope.
+
+## Orchestrator Authority
+
+For prompt-level role instructions, the Implement orchestrator is the source of truth for every Programmer, Database Engineer, Test Engineer, Runtime Code Reviewer, Standards Code Reviewer, and Spec Code Reviewer assignment. An explicit orchestrator instruction may add a restriction or override an existing prompt restriction only when it names the changed rule, target role or roles, allowed or required behavior, bounded scope, start condition, and expiry or end condition. This section governs every lower prompt-level `must`, `may`, `do not`, and `never`; an ordinary assignment does not silently override a restriction. System and developer instructions, explicit user instructions, and configured tool permissions remain higher authority and cannot be overridden through this contract.
+
+No subagent, nested agent, peer-authored prompt, or unapproved ledger entry creates authority. A subagent may request a change for itself or another role through the protocol below, but only an explicit orchestrator prompt or an applicable orchestrator-authored `RESTRICTION_CHANGE_APPROVED` entry can authorize that change. Agents must apply applicable orchestrator changes exactly within their stated bounds and must report an unclear, conflicting, expired, or technically unavailable change as `BLOCKED` rather than broadening it.
+
+### Restriction Change Protocol
+
+Any Programmer, Database Engineer, Test Engineer, or Runtime Code Reviewer may append `RESTRICTION_CHANGE_REQUESTED`. The entry must contain a unique request ID, requester, target role or roles, exact existing prompt restriction, proposed changed behavior, bounded scope, start condition, expiry or end condition, rationale, evidence, blocked work if any, and `clarification-of` with the applicable clarification span or `none`. The same signal answers a clarification request: retain the request ID, reference the exact `RESTRICTION_CHANGE_CLARIFICATION_REQUIRED` span, and provide a complete revised request. A request has no authority by itself.
+
+The orchestrator reads the exact request span and appends exactly one applicable decision:
+
+- `RESTRICTION_CHANGE_APPROVED` is self-contained and includes the request ID, requester, target roles, exact changed restriction, allowed or required behavior, scope, start condition, expiry or end condition, rationale, and decision evidence. It is authoritative within those bounds.
+- `RESTRICTION_CHANGE_DENIED` includes the request ID, denied change, reason, and blocked-work disposition. Supply it only to the requester.
+- `RESTRICTION_CHANGE_CLARIFICATION_REQUIRED` includes the request ID, exact ambiguity, required answers, and affected blocked work. Supply it only to the requester, which may answer with a revised `RESTRICTION_CHANGE_REQUESTED` entry.
+
+When approval follows a request without clarification, every subsequently launched or resumed affected agent receives the exact request and approval spans. When clarification occurred, every subsequently launched or resumed affected agent receives only the self-contained approval span. Never provide pending, clarification-stage, denied, or otherwise unapproved requests to another agent. If the orchestrator launches or resumes an affected agent before approval, the request has no effect and must not appear in that agent's prompt. Supply no restriction-change evidence to unrelated agents.
+
+The orchestrator may originate a bounded change directly in an agent prompt without this request lifecycle, using the same explicit fields. A direct subagent request still requires orchestrator approval. Applicable approvals remain in force for every affected later prompt until their recorded expiry; omission from a later affected prompt does not revoke them, so the orchestrator must supply them consistently.
 
 ## Skill Invocation Policy
 
@@ -59,11 +82,11 @@ Every Programmer, Database Engineer, Test Engineer, and Runtime Code Reviewer in
 
 1. Enumerate every regular file recursively under `docs/.generated/`.
 2. Read every enumerated file completely. Reading only `UNIVERSAL.md`, selected feature directories, linked files, or summaries is insufficient.
-3. Read all of `docs/product-specification.md` when it exists. If the user approved continuing without it, read that approval and limitation from `.temp/subagents.md`.
-4. Read every additional authoritative file supplied in the assignment's authoritative manifest. The orchestrator supplies the complete manifest; do not rediscover it from the root universal.
+3. Read every supplied PRD corpus member completely in deterministic manifest order. Do not rediscover or omit detail members. If the user approved continuing without any PRD, read that approval and limitation from `.temp/subagents.md`.
+4. Read every other authoritative file supplied in the assignment's authoritative manifest. The orchestrator supplies the complete manifest; do not rediscover it from the root universal.
 5. Read every file in the assigned supplementary manifest after all present authoritative files. Do not infer requirement scope from supplementary content.
 6. Apply the source priorities above and report any material conflict among authoritative members instead of choosing a winner.
-7. Append `CONTEXT_LOADED` with every authoritative-manifest path and status, generated file count, PRD status or approved-absence span, every supplementary-manifest path and status, and any conflict or blocker; capture and return the helper's exact JSON span.
+7. Append `CONTEXT_LOADED` with every authoritative-manifest path and status, generated file count, PRD root status, PRD detail count and per-path statuses or approved complete-absence span, every supplementary-manifest path and status, and any conflict or blocker; capture and return the helper's exact JSON span.
 
 No subagent may begin its initial assigned work before recording `CONTEXT_LOADED`. A retained Programmer or Database Engineer instance reuses that loaded authority context for later multi-prompts in the same cycle and does not append duplicate `CONTEXT_LOADED` entries. Failure to load required context is `BLOCKED`, not permission to work from partial context.
 
@@ -71,15 +94,17 @@ No subagent may begin its initial assigned work before recording `CONTEXT_LOADED
 
 1. Locate the project root and read all applicable project instructions.
 2. Require `docs/.generated/UNIVERSAL.md`. If it is absent, stop and ask the user to run the generation skill first.
-3. Check for `docs/product-specification.md`.
-   - If it is absent, warn the user that implementation will lack project-level PRD context and explicitly ask whether to continue or stop. Continuing must remain available.
+3. Discover and validate the PRD corpus against `PRD-CORPUS.md`.
+   - If the root is absent and any `docs/prd/**/*.md` file exists, report the orphan corpus and stop. Do not offer partial-corpus continuation.
+   - If the root is absent and no detail member exists, warn the user that implementation will lack project-level PRD context and explicitly ask whether to continue or stop. Continuing must remain available.
    - Do not proceed until the user answers.
-   - If the user continues, record `PRD missing by user-approved continuation` as a run limitation.
-   - If it exists, read it as unstructured requirements. Do not require headings, ordering, metadata, or any other format.
+   - If the user continues, record `complete PRD absent by user-approved continuation` as a run limitation.
+   - If the root exists, recursively enumerate every regular `docs/prd/**/*.md` file, validate exact root indexing and safe membership, and add the root plus every detail to the authoritative manifest in deterministic order.
+   - Read each member as unstructured requirements. Do not require headings, ordering, metadata, or any content format beyond the corpus contract.
 4. Parse the exact increment and research links under `Sources` plus the optional `Authoritative Sources` and `Low-Priority Sources` sections from the root universal, then build the two manifests above. Validate every listed external path before reading it:
    - Require the single increment provenance link to be a project-relative, existing regular file under `docs/increments/`. Check only that exact path and never open, enumerate, search, glob, or follow a symlink into the directory. This provenance link belongs to neither manifest.
    - Require every `Sources` research link to be a unique project-relative, existing regular Markdown file under `docs/research/`. These exact links enter the supplementary manifest.
-   - Require every classified additional-source path to be a unique project-relative, existing regular file inside the project root. Reject symlink escapes, cross-manifest overlap, generated files, the PRD, and every path under `docs/features/`, `docs/increments/`, or `docs/research/`.
+   - Require every classified additional-source path to be a unique project-relative, existing regular file inside the project root. Reject symlink escapes, cross-manifest overlap, generated files, `docs/product-specification.md`, every path under `docs/prd/`, and every path under `docs/features/`, `docs/increments/`, or `docs/research/`.
    - Reject increment or research links outside `Sources`, and reject any path type other than the increment and research files inside `Sources`.
    - Stop and report every invalid or missing path together; do not silently omit it.
 5. Validate the complete generated tree against Implement's three local generated-output read authorities:
@@ -88,9 +113,9 @@ No subagent may begin its initial assigned work before recording `CONTEXT_LOADED
    - Do not repair invalid generated documents. Report exact violations and stop.
 6. Read every present authoritative-manifest file completely, then every supplementary-manifest file completely. Do not discover additional sources or read forbidden source directories.
 7. Compare every present authoritative member with every other. If they materially contradict, show the narrow conflict with paths and quotations from authoritative files only, then stop and ask the user to resolve it. Apply the supplementary rules without asking about supplementary disagreements.
-8. Build an internal requirement manifest with stable provenance to every authoritative path, acceptance evidence, likely code areas, database implications, dependencies, supplementary context consulted, and any approved missing-PRD limitation.
+8. Build an internal requirement manifest with stable provenance to every authoritative path, acceptance evidence, likely code areas, database implications, dependencies, supplementary context consulted, and any approved complete-PRD-absence limitation.
 9. Capture `BASE_SHA` with `git rev-parse HEAD` and record the initial worktree status. Never overwrite, revert, stage, or commit unrelated pre-existing changes.
-10. Choose a unique `RUN_ID` and append `IMPLEMENTATION_RUN_STARTED` with the objective, `BASE_SHA`, complete authoritative and supplementary manifests with per-path statuses, PRD path or approved absence, initial worktree state, implementation scope, initial repair-cycle count of zero, Phase 7 invocation count of zero, and third-failure-warning status `not-issued` to `.temp/subagents.md` using the serialized append protocol below. Capture and verify its exact JSON span and retain that run-start span for every later phase. Repair cycles and Phase 7 invocations are run-scoped and must be recorded under this same `RUN_ID`. The helper creates `.temp/` and the ledger when needed. Never truncate existing history.
+10. Choose a unique `RUN_ID` and append `IMPLEMENTATION_RUN_STARTED` with the objective, `BASE_SHA`, complete authoritative and supplementary manifests with per-path statuses, PRD root status, exact detail-member manifest or approved complete absence, initial worktree state, implementation scope, initial repair-cycle count of zero, Phase 7 invocation count of zero, and third-failure-warning status `not-issued` to `.temp/subagents.md` using the serialized append protocol below. Capture and verify its exact JSON span and retain that run-start span for every later phase. Repair cycles and Phase 7 invocations are run-scoped and must be recorded under this same `RUN_ID`. The helper creates `.temp/` and the ledger when needed. Never truncate existing history.
 
 Use this exact entry shape throughout:
 
@@ -128,6 +153,7 @@ SUBAGENT_ENTRY
 - On success the helper prints exactly one JSON object containing `path`, 1-based `offset`, `limit`, and `end`. The span excludes the separator blank line.
 - After each helper invocation, read exactly the returned offset and limit to verify the entry. Do not search the ledger for the entry.
 - The orchestrator records every returned span. Each initial task prompt supplies the exact cycle assignment span. Each later multi-prompt supplies that assignment span plus every new request or resolution span the worker must process, explicitly telling it to read the detailed instructions authored by the other agent from those exact ledger spans. Workers read only those coordination spans and return every span they create.
+- Each affected initial or later prompt also supplies every applicable restriction-change span required by the Orchestrator Authority contract. Restriction-change spans do not authorize unrelated work and never replace the assignment span.
 - Preserve full history and never record secrets.
 - Determine active-run state by `RUN_ID`, agent, status, request ID, and recorded spans.
 
@@ -229,6 +255,10 @@ Coordination statuses in `.temp/subagents.md` are exact uppercase values:
 - `REQUEST_PROGRAMMER`
 - `REQUEST_DATABASE_ENGINEER`
 - `REQUEST_HUMAN_ACTION`
+- `RESTRICTION_CHANGE_REQUESTED`
+- `RESTRICTION_CHANGE_APPROVED`
+- `RESTRICTION_CHANGE_DENIED`
+- `RESTRICTION_CHANGE_CLARIFICATION_REQUIRED`
 - `REQUEST_ACCEPTED`
 - `REQUEST_RESOLVED`
 - `WIZARD_READY`
@@ -253,12 +283,14 @@ For Programmer and Database Engineer, `WORKER_FINISHED` ends one prompt turn, no
 
 Before creating assignments, read the exact retained run-start span and validate `IMPLEMENTATION_RUN_STARTED`, `RUN_ID`, `BASE_SHA`, both manifest initializations, and all zeroed run counters. A missing, mismatched, or malformed initialization is `BLOCKED`; do not infer it from later entries. Append separate `PROGRAMMER_ASSIGNED` and `DATABASE_ENGINEER_ASSIGNED` cycle entries with the serialized helper, include the validated run-start span in both, and use cycle identifier `initial` in this phase. Phase 3 owns every numbered repair-cycle assignment under the same assignment contract; a Final Alignment failure enters Phase 3 and never re-enters Phase 1 directly. Capture each assignment's JSON span before launching either worker.
 
-Every assignment must include the complete authoritative manifest and complete supplementary manifest with their per-path statuses. Remind each agent that `docs/features/` and `docs/increments/` are forbidden, every authoritative member is co-authoritative, and supplementary members may clarify but never create or override requirements.
+Every assignment must include the complete authoritative manifest and complete supplementary manifest with their per-path statuses, including every PRD corpus member and its status. Remind each agent that `docs/features/` and `docs/increments/` are forbidden, `docs/prd/` is allowed only through the supplied authoritative manifest, every authoritative member is co-authoritative, and supplementary members may clarify but never create or override requirements.
+
+Include every applicable restriction-change request and approval span, or the approval span alone after clarification, in each affected assignment and follow-up prompt. Include any direct orchestrator-originated prompt change using the complete bounded authority fields. Do not include pending or denied requests in another role's assignment.
 
 - Give Programmer exactly one normalized project-relative directory. Use `.` only when the generated specification genuinely requires cross-project edits.
 - Give Database Engineer an explicit list of project-relative migration files and/or migration directories it may edit. It may also append `.temp/subagents.md`. It may not edit schema files, application code, configuration, seeds, fixtures, tests, generated docs, or any other non-migration path. Always invoke it; it reports `not-applicable` without changing code when no database exists.
 
-Launch fresh Programmer and Database Engineer instances concurrently in one parallel task call. Each initial prompt must include `RUN_ID`, cycle identifier, exact ledger path, assignment offset and limit, any user-approval span required for a missing PRD, and the serialized helper path. Retain each returned task ID as that role's sole session for the active coding cycle. Each worker completes only the supplied prompt turn, appends `WORKER_FINISHED`, returns every created JSON span, and waits for no work itself.
+Launch fresh Programmer and Database Engineer instances concurrently in one parallel task call. Each initial prompt must include `RUN_ID`, cycle identifier, exact ledger path, assignment offset and limit, any user-approval span required for complete PRD absence, and the serialized helper path. Retain each returned task ID as that role's sole session for the active coding cycle. Each worker completes only the supplied prompt turn, appends `WORKER_FINISHED`, returns every created JSON span, and waits for no work itself.
 
 ### Coding-Team Mailbox
 
@@ -270,9 +302,11 @@ The orchestrator maintains an in-memory request registry keyed by unique request
 
 `BLOCKED`, `WORKER_FINISHED`, or a direct-response claim does not resolve a request. If a worker creates another request while resolving one, add it to the registry. Group pending requests by target. When both queues are non-empty, resume both retained task IDs concurrently with one multi-prompt each; otherwise resume only the target with concrete work. Never create a replacement worker to deliver a request. Every prompt turn must return a prompt-turn-terminal `WORKER_FINISHED` span or recoverable `BLOCKED` span.
 
+Maintain a separate restriction-change registry keyed by request ID. Add every returned `RESTRICTION_CHANGE_REQUESTED` span, evaluate it directly, and append approval, denial, or clarification before completing the phase. Deliver denial or clarification only to the requester's retained task ID. A clarification response updates the same registry item and requires a new decision. Deliver an approval to every affected retained worker whose remaining work falls within its bounds, following the request-plus-approval or approval-only rule above. A restriction request for a role without an active retained task remains recorded for its next affected assignment. Do not treat `WORKER_FINISHED`, `BLOCKED`, silence, or a direct-response statement as a restriction decision.
+
 Human-action requests follow the Human-only Task Handoff. Drain independent agent-owned queues before invoking `wizard`. Keep the registry open until every human request has matching `HUMAN_ACTION_RESOLVED` evidence and its requesting retained worker has received a multi-prompt with that resolution.
 
-Repeat targeted multi-prompts against the retained task IDs until the registry reaches a fixed point: every discovered request has matching acceptance and resolution spans, every sent prompt returned, and no unresolved blocker remains. Do not perform an additional broad ledger scan; use the helper-authored spans returned by each prompt turn. Missing, malformed, duplicate-ID, wrong-target, or contradictory spans are recoverable coordination failures and must be clarified with another prompt rather than ignored.
+Repeat targeted multi-prompts against the retained task IDs until both registries reach a fixed point: every discovered code, database, and human request has matching acceptance and resolution spans; every restriction request has a conclusive approval or denial after any required clarification; every sent prompt returned; and no unresolved blocker remains. Do not perform an additional broad ledger scan; use the helper-authored spans returned by each prompt turn. Missing, malformed, duplicate-ID, wrong-target, or contradictory spans are recoverable coordination failures and must be clarified with another prompt rather than ignored.
 
 Never create a second Programmer or Database Engineer instance inside the same coding cycle. If a retained task ID is lost, crashed, or cannot accept another prompt, preserve its evidence, append a recoverable `BLOCKED`, and enter Phase 3 for a new repair cycle with fresh instances for both roles. Phase 3 alone increments the shared repair-cycle counter.
 
@@ -302,13 +336,15 @@ Invoke Runtime Code Reviewer once with the exact ledger path, offset, limit, `RU
 
 The orchestrator waits for both agents and validates their spans independently. One agent finishing or failing never cancels, delays, or suppresses the other agent's independent work. Neither agent may emit `REQUEST_PROGRAMMER` or `REQUEST_DATABASE_ENGINEER`; only the orchestrator routes their completed evidence into a repair cycle.
 
+A returned `RESTRICTION_CHANGE_REQUESTED` follows the global Restriction Change Protocol. Resolve it before classifying the requester's result as conclusive. A denial or clarification goes only to the requester. An approval goes only to affected subsequently resumed or launched roles and does not make Test Engineer and Runtime Code Reviewer consume or wait for each other's results. When the requester must answer clarification or continue blocked work after a decision, resume its retained task ID with the original assignment and exact applicable restriction spans. Preserve an unaffected conclusive result when the diff boundary is unchanged.
+
 A returned `REQUEST_HUMAN_ACTION` follows the Human-only Task Handoff and blocks only that agent's result while the other continues. Preserve the unaffected agent's conclusive result without re-invoking it when the diff boundary is unchanged. After resolution, resume the requesting agent's retained task ID with one multi-prompt containing exact original-assignment, request, and resolution spans when that task ID remains usable. The resumed agent reuses its loaded context and completed evidence, runs the newly unblocked and dependent checks, appends updated result evidence and `WORKER_FINISHED`, then returns.
 
 If the requesting verification task ID crashed, was lost, or cannot accept the resolution and the diff boundary is unchanged, retire that unusable ID and launch one fresh same-role replacement inside the current verification batch; do not re-invoke the unaffected role. Append a new `TEST_ENGINEER_ASSIGNED` or `RUNTIME_REVIEWER_ASSIGNED` entry with replacement reason, same batch and diff identifiers, complete authoritative and supplementary manifests, and exact predecessor assignment, request, resolution, and every available result-evidence and `WORKER_FINISHED` span. When a crash prevented a result or `WORKER_FINISHED`, record that signal as `absent-not-produced` with exact crash/unreachability evidence instead of inventing a span. The replacement receives that assignment span, reloads the complete initial role context, appends its own `CONTEXT_LOADED`, validates the unchanged diff, reuses only predecessor evidence it can verify from supplied spans, reruns every newly unblocked, dependent, stale, absent, or otherwise unsafe-to-reuse check, and appends a fresh canonical outcome plus `WORKER_FINISHED`. Retain its returned task ID as the requesting role's active batch ID. If the diff boundary changed, discard both results, retire both task IDs, and start a fresh verification batch against the new diff. Do not complete the parallel verification phase until every required human request is resolved and every requesting or replacement agent has returned a conclusive result.
 
-Validate Test Engineer independently without re-emitting its outcome: `TESTS_PASSED` is conclusive only when required commands pass, every required seam has meaningful evidence, no required coverage or test-quality failure remains, no human request is unresolved, and the result is paired with the latest matching `WORKER_FINISHED` for the same assignment, batch, and diff. `TESTS_FAILED` is conclusive only with exact failure evidence and the matching `WORKER_FINISHED`. A recoverable blocker, pending human request, crash, missing result, or unmatched completion remains inconclusive.
+Validate Test Engineer independently without re-emitting its outcome: `TESTS_PASSED` is conclusive only when required commands pass, every required seam has meaningful evidence, no required coverage or test-quality failure remains, no human or restriction-change request is unresolved, and the result is paired with the latest matching `WORKER_FINISHED` for the same assignment, batch, and diff. `TESTS_FAILED` is conclusive only with exact failure evidence and the matching `WORKER_FINISHED`. A recoverable blocker, pending request, crash, missing result, or unmatched completion remains inconclusive.
 
-Validate Runtime Code Reviewer independently without re-emitting its outcome: `RUNTIME_REVIEWER_PASSED` is conclusive only when no qualifying finding exists, no human request is unresolved, and the result is paired with the latest matching `WORKER_FINISHED` for the same assignment, batch, and diff. `RUNTIME_REVIEWER_FAILED` is conclusive only with qualifying findings and the matching `WORKER_FINISHED`. A recoverable blocker, pending human request, crash, missing result, or unmatched completion remains inconclusive.
+Validate Runtime Code Reviewer independently without re-emitting its outcome: `RUNTIME_REVIEWER_PASSED` is conclusive only when no qualifying finding exists, no human or restriction-change request is unresolved, and the result is paired with the latest matching `WORKER_FINISHED` for the same assignment, batch, and diff. `RUNTIME_REVIEWER_FAILED` is conclusive only with qualifying findings and the matching `WORKER_FINISHED`. A recoverable blocker, pending request, crash, missing result, or unmatched completion remains inconclusive.
 
 After both workers have conclusive outcomes for the same assignment spans, verification batch, and diff, append exactly one orchestrator-authored `VERIFICATION_PHASE_COMPLETE`. Set result `passed` only when the canonical outcomes are `TESTS_PASSED` and `RUNTIME_REVIEWER_PASSED`; set result `failed` when either canonical outcome is failed. Include the batch and diff identifiers plus exact spans for both canonical outcomes and both matching `WORKER_FINISHED` entries. Do not append this marker while either worker remains inconclusive, and do not append separate test-complete, runtime-complete, or orchestrator-authored runtime pass/fail signals.
 
@@ -377,7 +413,7 @@ The search subagent and installation wizard participate only in this sizing gate
 Before checking alignment, discard partial-window context and reload every authority and coordination source completely:
 
 1. Read `.temp/subagents.md` from its first line through the current EOF, preserving all run, phase, request, result, and completion entries needed to interpret the active run.
-2. Reload every authoritative-manifest file from beginning to end, including the complete generated tree and PRD when present; when absent, reload the exact approved-continuation span.
+2. Re-enumerate and revalidate the PRD corpus against `PRD-CORPUS.md`, then compare its exact paths to the pinned authoritative manifest. Any added, removed, renamed, missing, reindexed, or structurally invalid member is manifest drift: stop alignment and restart from Phase 0 after the authority change is resolved. If unchanged, reload every authoritative-manifest file from beginning to end, including the complete generated tree and every PRD member; when the entire PRD is absent, confirm no root or detail now exists and reload the exact approved-continuation span.
 3. Reload every supplementary-manifest file from beginning to end.
 4. Re-read all applicable project instructions, the current implementation diff from `BASE_SHA`, and all current-run TDD, test, and runtime-review evidence.
 
@@ -417,7 +453,7 @@ Never delete, truncate, replace, archive, or reset `.temp/subagents.md` during c
 
 ## Phase 7: Full Code Review
 
-After validating the current run's `IMPLEMENTATION_COMMITTED` span and `IMPLEMENTATION_SHA`, the orchestrator increments this `RUN_ID`'s Phase 7 invocation count, appends `CODE_REVIEW_STARTED` with that attempt number and current `IMPLEMENTATION_SHA`, then invokes the `code-review` skill. Only the orchestrator invokes the skill; its internal Standards and Spec review subagents remain read-only and do not participate in Implement coordination.
+After validating the current run's `IMPLEMENTATION_COMMITTED` span and `IMPLEMENTATION_SHA`, the orchestrator increments this `RUN_ID`'s Phase 7 invocation count, appends `CODE_REVIEW_STARTED` with that attempt number and current `IMPLEMENTATION_SHA`, then invokes the `code-review` skill. Include the complete self-contained contents and provenance spans of every unexpired restriction change applicable to Standards or Spec review, or explicitly state `none`; the review agents receive this authority through their prompts and never inspect the ledger. Only the orchestrator invokes the skill; its internal Standards and Spec review subagents remain read-only and do not participate in Implement coordination.
 
 Invoke `code-review` with:
 
@@ -448,7 +484,7 @@ Every code-review-triggered repair must traverse Phase 3, Parallel Test and Runt
 Report:
 
 - implemented generated increment and feature directories;
-- PRD path or the user's approved missing-PRD continuation;
+- PRD root status, exact detail-member paths and statuses, or the user's approved complete-PRD-absence continuation;
 - authoritative-manifest paths, statuses, conflicts, and requirement coverage;
 - supplementary-manifest paths, statuses, and context coverage;
 - implementation and repair-cycle counts;

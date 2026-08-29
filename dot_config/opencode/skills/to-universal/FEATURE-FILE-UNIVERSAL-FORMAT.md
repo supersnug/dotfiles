@@ -52,7 +52,7 @@ Give executable scenarios and verification evidence that demonstrate the objecti
 
 ### References
 
-Link generated dependencies and the source increment, feature, and research files behind material claims. Explain unresolved source conflicts instead of flattening them into certainty.
+Link generated dependencies and the exact PRD member, source increment, feature, and research files behind material claims. A PRD citation belongs here even though PRD members are reserved built-in context omitted from the generated root's source sections. Explain unresolved source conflicts instead of flattening them into certainty.
 
 ## Focus Rules
 

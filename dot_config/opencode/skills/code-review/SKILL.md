@@ -18,12 +18,13 @@ When the orchestrator invokes this skill from the `implement` workflow, it must 
 
 - fixed point `BASE_SHA`;
 - implementation endpoint `IMPLEMENTATION_SHA` or current `HEAD`;
-- complete authoritative manifest with per-path read status and approved PRD-absence evidence when applicable;
+- complete authoritative manifest with every PRD corpus member's per-path read status and approved complete-PRD-absence evidence when applicable;
 - complete supplementary manifest with per-path read status, explicitly non-authoritative;
 - forbidden sources: `docs/features/` and `docs/increments/` contents;
-- repository standards sources.
+- repository standards sources; and
+- the complete self-contained contents and provenance spans of every unexpired Implement restriction approval applicable to either review role, or explicit `none`.
 
-In this mode, use those inputs exactly. Do not discover an issue, run project setup, ask for another spec, read forbidden source contents, or substitute issue-tracker text for the authoritative manifest. Validate that the endpoint contains the implementation commit and review the complete `BASE_SHA..IMPLEMENTATION_SHA` change. The orchestrator is the only caller; this skill's review subagents may not invoke `code-review` or another skill.
+In this mode, use those inputs exactly. Do not discover an issue, run project setup, ask for another spec, read forbidden source contents, or substitute issue-tracker text for the authoritative manifest. Validate that the endpoint contains the implementation commit and review the complete `BASE_SHA..IMPLEMENTATION_SHA` change. The Implement orchestrator is the source of truth for prompt-level review restrictions. Relay only approvals applicable to each review role, reproduce each self-contained approval exactly in that role's prompt, and never ask a review agent to inspect `.temp/subagents.md`. The orchestrator is the only caller; this skill's review subagents may not invoke `code-review` or another skill.
 
 ### Update Mode
 
@@ -31,13 +32,13 @@ Use Update mode only when the active `update` orchestrator explicitly invokes th
 
 - fixed point `BASE_SHA` and current committed endpoint `HEAD`;
 - the user's authoritative invocation text and observable acceptance conditions;
-- every individually selected `docs/product-specification.md`, `docs/features/...`, or `docs/research/...` path, content, and supplementary role;
+- every exact selected or root-expanded `docs/product-specification.md`, `docs/prd/...`, `docs/features/...`, `docs/research/...`, or other documentation path, content, and supplementary role;
 - the Update documentation boundary; and
 - repository standards sources, limited under `docs/` to applicable `docs/agents/` files.
 
 If any required input is missing, return `invalid-update-invocation` with the missing fields. Do not fall back to standalone or Implement mode.
 
-In Update mode, validate both endpoints and review the complete `BASE_SHA..HEAD` range. Do not discover an issue or specification, inspect unselected documentation, enumerate documentation directories, follow documentation links, or use `.temp/subagents.md`. Treat the invocation text as the primary specification and selected docs as supplementary context that cannot silently override it. Report a material conflict rather than choosing a winner.
+In Update mode, validate both endpoints and review the complete `BASE_SHA..HEAD` range. Do not discover an issue or specification, inspect unselected documentation, enumerate documentation directories, follow documentation links, or use `.temp/subagents.md`. The Update orchestrator has already expanded a selected PRD root into exact supplied paths. Treat the invocation text as the primary specification and selected docs as supplementary context that cannot silently override it. Report a material conflict rather than choosing a winner.
 
 These Update rules override every later binary implement/standalone branch:
 
@@ -65,10 +66,10 @@ Before going further, confirm both endpoints resolve and the diff is non-empty. 
 
 In implement mode, read every present authoritative-manifest member and report a material conflict rather than choosing a winner. Then read every supplementary-manifest member as equal non-authoritative context that cannot create, widen, or override requirements. Do not open `docs/features/` or `docs/increments/` contents, including through Git or shell commands.
 
-In standalone mode, look for the originating spec in this order:
+In standalone mode, look for the originating spec in this order. Before expanding a PRD root, read and apply [the shared PRD corpus contract](../brainstorming/PRD-CORPUS.md):
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.) — fetch via the workflow in `docs/agents/issue-tracker.md`.
-2. A path the user passed as an argument.
+1. A path the user passed as an argument. If it is `docs/product-specification.md`, validate and read the complete PRD corpus under the shared contract; if it is one exact `docs/prd/...` detail, use only that detail unless the user also selected the root.
+2. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.) — fetch via the workflow in `docs/agents/issue-tracker.md`.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
@@ -118,14 +119,16 @@ Launch `standards-code-reviewer` and `spec-code-reviewer` concurrently. Do not s
 - The complete severity scale above.
 - The brief: "Report — per file/hunk where relevant — (a) every place the diff violates a documented standard: cite the standard (file + the rule); and (b) any baseline smell you spot: name it and quote the hunk. Give every finding a stable `STD-###` ID and one explicit severity: `critical`, `high`, `medium`, or `low`. Order findings within this axis from critical to low. Distinguish hard violations from judgement calls — documented-standard breaches can be hard, but baseline smells are always judgement calls, and a documented repo standard overrides the baseline. Skip anything tooling enforces. Under 400 words."
 - In implement mode, the exact `BASE_SHA`, implementation endpoint, forbidden-source boundary, and instruction to review the complete committed range without reading `docs/features/` or `docs/increments/` contents.
+- In implement mode, every self-contained unexpired restriction approval applicable to Standards review, or explicit `none`, identified as authority relayed from the Implement orchestrator.
 
 **`spec-code-reviewer` prompt** — include:
 
 - The diff command and commit list.
-- In standalone mode, the path or fetched contents of the discovered spec. In implement mode, the complete authoritative manifest and contents plus the separate supplementary manifest and contents.
+- In standalone mode, the complete path manifest and contents of the discovered specification, including every validated PRD corpus member when the root was selected or discovered. In implement mode, the complete authoritative manifest and contents plus the separate supplementary manifest and contents.
 - The complete severity scale above.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Give every finding a stable `SPEC-###` ID and one explicit severity: `critical`, `high`, `medium`, or `low`. Order findings within this axis from critical to low. Quote the spec line for each finding. Under 400 words."
 - In implement mode, both complete manifests with read statuses, the forbidden-source boundary, and instruction to account for every authoritative requirement and every generated feature directory rather than sampling selected files. Require each finding to quote an authoritative member; supplementary context cannot be the sole specification source.
+- In implement mode, every self-contained unexpired restriction approval applicable to Spec review, or explicit `none`, identified as authority relayed from the Implement orchestrator.
 
 If a standalone spec is missing, skip the Spec subagent and note this in the final report. Implement mode may proceed without a PRD only when the authoritative manifest contains the recorded user-approved continuation; it never proceeds without the complete generated tree.
 
@@ -135,7 +138,7 @@ Present the two reports under `## Standards` and `## Spec` headings, verbatim or
 
 Require every finding in both modes to have its axis-specific stable ID and explicit severity. Preserve each subagent's critical-to-low ordering inside its own axis. If a finding lacks either field, the axis result is incomplete and must be corrected before aggregation.
 
-In implement mode, also state the reviewed `BASE_SHA`, implementation endpoint, complete authoritative and supplementary manifest counts and statuses, generated feature-directory count, generated file count, and PRD status. Do not claim the implementation passed an axis when its subagent failed to read required context or returned an incomplete sampled review.
+In implement mode, also state the reviewed `BASE_SHA`, implementation endpoint, complete authoritative and supplementary manifest counts and statuses, generated feature-directory count, generated file count, PRD root status, detail-member count and per-path statuses. Do not claim the implementation passed an axis when its subagent failed to read required context or returned an incomplete sampled review.
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes — that's the reranking the separation exists to prevent.
 

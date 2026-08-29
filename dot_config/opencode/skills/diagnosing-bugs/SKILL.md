@@ -33,7 +33,7 @@ The invoking caller must provide:
 
 If a required input is missing, return `invalid-implement-invocation` with the missing field names. Do not fall back to general context or diagnose guessed scope.
 
-Preserve Implement authority and ownership boundaries. Never read, search, quote, summarize, or inspect contents under `docs/features/` or `docs/increments/`. Treat every present authoritative-manifest member as co-authoritative and report material conflicts rather than choosing a winner. Treat every supplementary-manifest member as equal non-authoritative context that cannot create, widen, or override requirements. Do not edit outside the caller's scope, weaken acceptance evidence, modify generated documents, choose a workflow transition, write the coordination ledger, invoke another skill, launch a subagent, contact the user directly, or perform work owned by another role.
+Preserve Implement authority and ownership boundaries. Never read, search, quote, summarize, or inspect contents under `docs/features/` or `docs/increments/`. Read `docs/prd/` members only through the supplied complete authoritative manifest and never rediscover them. Treat every present authoritative-manifest member as co-authoritative and report material conflicts rather than choosing a winner. Treat every supplementary-manifest member as equal non-authoritative context that cannot create, widen, or override requirements. Do not edit outside the caller's scope, weaken acceptance evidence, modify generated documents, choose a workflow transition, write the coordination ledger, invoke another skill, launch a subagent, contact the user directly, or perform work owned by another role.
 
 Apply all six phases below with these Implement-specific rules:
 
@@ -56,14 +56,14 @@ The invoking Update orchestrator must provide:
 - the complete ordered finding checklist with stable IDs, original check, and severity when applicable;
 - red evidence and commands, or an explicit statement that none exists, plus expected and actual behavior;
 - the user's authoritative invocation text and current acceptance conditions;
-- every individually selected documentation path and its role;
+- every exact selected or root-expanded documentation path and its role;
 - the editable project scope;
 - project validation commands; and
 - known human-action or environment blockers.
 
 If a required input is missing, return `invalid-update-invocation` with the missing field names. Do not fall back to general or Implement context or diagnose guessed scope.
 
-Preserve Update authority and orchestration boundaries. Under `docs/`, read applicable `docs/agents/` instructions and only the exact individually selected `docs/product-specification.md`, `docs/features/...`, or `docs/research/...` files supplied by the orchestrator. Do not enumerate documentation directories, discover adjacent files, or follow documentation links. Treat the invocation text as authoritative and selected docs as supplementary; report a material conflict instead of choosing a winner. Do not edit outside the supplied scope, weaken acceptance conditions, choose a workflow transition, invoke another skill, launch a subagent, contact the user directly, or commit.
+Preserve Update authority and orchestration boundaries. Under `docs/`, read applicable `docs/agents/` instructions and only the exact `docs/product-specification.md`, `docs/prd/...`, `docs/features/...`, `docs/research/...`, or other documentation paths supplied by the orchestrator's immutable selection manifest. The orchestrator has already expanded a selected PRD root; never enumerate documentation directories, discover adjacent files, or follow documentation links yourself. Treat the invocation text as authoritative and selected docs as supplementary; report a material conflict instead of choosing a winner. Do not edit outside the supplied scope, weaken acceptance conditions, choose a workflow transition, invoke another skill, launch a subagent, contact the user directly, or commit.
 
 Apply all six phases below with these Update-specific rules:
 

@@ -23,7 +23,7 @@ The invoking Test Engineer must provide:
 
 - `RUN_ID` and exact Test Engineer assignment ledger span;
 - `BASE_SHA` and current implementation diff boundary;
-- complete authoritative manifest with per-path read status and approved PRD-absence evidence when applicable;
+- complete authoritative manifest with every PRD corpus member's per-path read status and approved complete-PRD-absence evidence when applicable;
 - complete supplementary manifest with per-path read status;
 - project-required validation commands.
 
@@ -52,13 +52,13 @@ The invoking Test Runner must provide:
 
 - `BASE_SHA` and current committed `HEAD`;
 - the user's authoritative invocation text and observable acceptance conditions;
-- every individually selected documentation path, content, and supplementary role;
+- every exact selected or root-expanded documentation path, content, and supplementary role;
 - the Update documentation boundary; and
 - project-required validation commands.
 
 If Test Runner context was explicitly invoked but a required input is missing, return `invalid-test-runner-invocation` with the missing field names. Do not fall back to general or Test Engineer context.
 
-Remain read-only. Do not create or edit tests, production code, snapshots, fixtures, configuration, generated files, or a coordination ledger. Do not invoke another skill, launch a subagent, or ask the user questions. Under `docs/`, read applicable `docs/agents/` instructions and only the exact individually selected `docs/product-specification.md`, `docs/features/...`, or `docs/research/...` files supplied by the caller. Do not enumerate documentation directories, discover adjacent files, or follow documentation links. Treat the invocation text as authoritative and selected docs as supplementary; report a material conflict instead of choosing a winner.
+Remain read-only. Do not create or edit tests, production code, snapshots, fixtures, configuration, generated files, or a coordination ledger. Do not invoke another skill, launch a subagent, or ask the user questions. Under `docs/`, read applicable `docs/agents/` instructions and only the exact `docs/product-specification.md`, `docs/prd/...`, `docs/features/...`, `docs/research/...`, or other documentation paths supplied by the caller's immutable selection manifest. The Update orchestrator has already expanded a selected PRD root; do not enumerate documentation directories, discover adjacent files, or follow documentation links yourself. Treat the invocation text as authoritative and selected docs as supplementary; report a material conflict instead of choosing a winner.
 
 Before broad verification:
 

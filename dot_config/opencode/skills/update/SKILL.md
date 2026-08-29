@@ -12,23 +12,26 @@ Apply the update described in the user's invocation through a compact, durable w
 
 The user's invocation text is the authoritative update request. Preserve it verbatim in the run context and derive scope and acceptance conditions from it.
 
+For prompt-level role instructions, the Update orchestrator is the source of truth for Standards Code Reviewer, Spec Code Reviewer, Test Runner, and Code Checker assignments. An explicit orchestrator instruction may add a restriction or override an existing prompt restriction only when it names the changed rule, target role or roles, allowed or required behavior, bounded scope, start condition, and expiry or end condition. This authority governs every lower prompt-level `must`, `may`, `do not`, and `never`; an ordinary assignment does not silently override a restriction. System and developer instructions, explicit user instructions, and configured tool permissions remain higher authority and cannot be overridden. No subagent, nested agent, peer output, or later prompt creates authority unless the orchestrator explicitly grants it within those same bounds. This workflow has no restriction-request signals or ledger protocol.
+
 Read applicable project instructions, including relevant files under `docs/agents/`. Do not read, search, enumerate, quote, summarize, or use any other content under `docs/` for implementation or review, with these exact exceptions:
 
-- `docs/product-specification.md` only when the user names that exact file for this run;
+- `docs/product-specification.md` only when the user names that exact file for this run; this one selection expands atomically to the complete validated PRD corpus defined by [`PRD-CORPUS.md`](../brainstorming/PRD-CORPUS.md);
+- an individual file under `docs/prd/` only when the user names that exact file for this run; selecting a detail alone does not expand to the root or sibling details;
 - an individual file under `docs/features/` only when the user names that exact file for this run; and
 - an individual file under `docs/research/` only when the user names that exact file for this run; and
 - the entire folder `docs/features/` only when the user names that exact folder for this run; and
 - the entire folder `docs/research/` only when the user names that exact folder for this run; and
-- any other named documentation files or folders specified by the user only when the user names that exact file or folder for this run.
+- any other named documentation files or folders specified by the user only when the user names that exact file or folder for this run, except that `docs/prd/` may never be selected as a folder.
 
-Naming a directory, category, glob, or all docs is not enough. Use only exact individually named files. Do not discover adjacent or linked docs, follow documentation links, or infer additional documentation sources. User-selected docs supplement the invocation text and do not silently override it; stop and ask about a material conflict.
+Naming a category, glob, or all docs is not enough. Use only exact named files or the exact folders explicitly permitted above. Reject `docs/prd/`, a subdirectory under it, a glob over it, or any ancestor/other folder selection whose expansion would include `docs/product-specification.md` or a `docs/prd/` member; PRD content enters only through root expansion or exact individual Markdown paths. Do not discover adjacent or linked docs, follow documentation links, or infer additional documentation sources, except for the one required PRD-corpus expansion when the user selects `docs/product-specification.md`. For that expansion, validate the root, recursively enumerate `docs/prd/**/*.md`, require exact root indexing, and record every expanded path before reading. User-selected docs supplement the invocation text and do not silently override it; stop and ask about a material conflict.
 
 Repository code, tests, migrations, configuration, root-level instructions, and applicable `docs/agents/` files may be inspected normally. Never invoke `implement`, `to-universal`, or use Implement context. This workflow has no generated-document manifest, coordination ledger, implementation workers, or final-alignment sizing gate.
 
 At the start of Phase 1:
 
 1. Locate the project root and read applicable project instructions.
-2. Record the invocation text and exact user-selected documentation paths. Reject missing paths and paths outside the three permitted documentation categories.
+2. Record the invocation text and exact user-selected documentation paths. When the root PRD is selected, validate and expand it to the exact corpus manifest; when one detail is selected directly, keep it exact. Reject missing, invalid, escaping, or unauthorized paths.
 3. Read only those selected docs, if any, and establish concrete scope and observable acceptance conditions.
 4. Capture `BASE_SHA` with `git rev-parse HEAD` and inspect the initial worktree. Preserve all unrelated pre-existing and concurrent changes.
 5. Keep an in-memory list of files owned by this update, checks run, commits created, review attempts, findings, and repairs.
@@ -99,10 +102,11 @@ Review the complete committed range `BASE_SHA..HEAD`. Prepare one immutable revi
 
 - `BASE_SHA`, current `HEAD`, `git diff BASE_SHA..HEAD`, and `git log BASE_SHA..HEAD --oneline`;
 - the user's invocation text and observable acceptance conditions;
-- exact user-selected documentation paths and contents, if any;
+- exact user-selected and root-expanded documentation paths and contents, if any, with each path's selection role;
 - applicable repository standards sources, limited under `docs/` to `docs/agents/`;
 - the documentation boundary above; and
-- relevant project-native validation commands.
+- relevant project-native validation commands; and
+- every explicit prompt-level restriction added or overridden for an affected review role, with its changed rule, target, behavior, scope, start condition, and expiry, or `none`.
 
 Launch exactly these four fresh one-shot agents concurrently in one parallel task call:
 
@@ -112,6 +116,8 @@ Launch exactly these four fresh one-shot agents concurrently in one parallel tas
 4. `code-checker`, with the review packet and required runtime boundaries.
 
 Do not invoke the `code-review` skill around the first two agents. None of the four agents uses `.temp/subagents.md`, Implement context, or another agent's output. Wait for all four results even when one fails.
+
+Each review prompt must identify the Update orchestrator as the authority for the packet and include only the prompt-level changes applicable to that role. A review agent must apply those changes within their exact bounds; an unrelated or ambiguous change is not authority and makes affected evidence inconclusive rather than silently widening the assignment.
 
 Require Test Runner to invoke `tdd` in Test Runner context before test discovery or execution. Supply the complete immutable review packet and treat a missing or invalid TDD result as `INCONCLUSIVE`.
 

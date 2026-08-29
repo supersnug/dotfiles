@@ -52,7 +52,7 @@ Use executable scenarios and verification evidence as authority-derived seams fo
 
 ### References
 
-Resolve generated dependencies normally. Check exact forbidden source paths only for existence and regular-file type; never open, search, glob, or follow symlinks into forbidden directories. Read allowed authoritative and supplementary references according to the manifests extracted from the root universal.
+Resolve generated dependencies normally. Check exact forbidden source paths only for existence and regular-file type; never open, search, glob, or follow symlinks into forbidden directories. Read allowed authoritative and supplementary references according to the complete manifests built by Implement from the root universal plus the independently validated built-in PRD corpus.
 
 ## Focus Validation
 

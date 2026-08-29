@@ -47,10 +47,10 @@ The review does not require a Git repository and must not substitute tracked-fil
 Look for project-level specification authorities in this order:
 
 1. Specification paths the user supplied as context.
-2. Project authorities such as `docs/product-specification.md`, regular files under `docs/.generated/`, or an equivalently explicit project specification.
+2. Project authorities such as the complete PRD corpus rooted at `docs/product-specification.md`, regular files under `docs/.generated/`, or an equivalently explicit project specification.
 3. Relevant specification files under `docs/`, `specs/`, or `.scratch/` whose scope clearly covers the selected project or paths.
 
-Authority documents may be read as review context without becoming review targets; never widen the review-target manifest beyond step 1. Read all applicable specification authorities rather than choosing a convenient sample. If authorities materially conflict, report the conflict instead of silently choosing a winner.
+Authority documents may be read as review context without becoming review targets; never widen the review-target manifest beyond step 1. When the PRD root is supplied or discovered, read and apply [the shared PRD corpus contract](../brainstorming/PRD-CORPUS.md), validate the complete root-indexed corpus, and read every member as one co-authoritative project specification. An exact detail supplied without the root remains exact. Read all applicable specification authorities rather than choosing a convenient sample. If authorities materially conflict, report the conflict instead of silently choosing a winner.
 
 If no project-level spec is discoverable, ask the user where it is. If they confirm there is no spec, skip the **Spec** subagent and report `no spec available` in the final result.
 

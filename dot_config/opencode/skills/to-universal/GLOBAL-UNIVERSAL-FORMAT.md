@@ -44,15 +44,15 @@ Link exactly once to every child feature `UNIVERSAL.md`. For each, give one sent
 
 ### Sources
 
-Link only the source increment and every individual research file read during this generation. The research links are the exact persisted corpus manifest, not a directory summary. Do not list user-supplied supplementary or authoritative sources here; those belong exclusively to the optional classified sections below. Do not list the PRD or generated files.
+Link only the source increment and every individual research file read during this generation. The research links are the exact persisted corpus manifest, not a directory summary. Do not list user-supplied supplementary or authoritative sources here; those belong exclusively to the optional classified sections below. Do not list any member of the PRD corpus or generated files.
 
 ### Low-Priority Sources
 
-List every user-supplied non-authoritative source with a project-relative path, whether To Universal read it as supplementary context or only linked it as a non-supplementary low-priority source. Do not expose that supplementary distinction in generated output. Do not list the PRD, generated files, research corpus, source increment, or sources the user did not specify. Omit this H2 section when no valid non-authoritative source exists.
+List every user-supplied non-authoritative source with a project-relative path, whether To Universal read it as supplementary context or only linked it as a non-supplementary low-priority source. Do not expose that supplementary distinction in generated output. Do not list any PRD corpus member, generated file, research corpus, source increment, or source the user did not specify. Omit this H2 section when no valid non-authoritative source exists.
 
 ### Authoritative Sources
 
-List every user-supplied authoritative source with a project-relative path, whether To Universal read it as supplementary context or only linked it. Do not expose that supplementary distinction in generated output. Do not list the PRD, generated files, or sources the user did not specify. Omit this H2 section when no valid additional authority exists.
+List every user-supplied authoritative source with a project-relative path, whether To Universal read it as supplementary context or only linked it. Do not expose that supplementary distinction in generated output. Do not list any PRD corpus member, generated file, or source the user did not specify. Omit this H2 section when no valid additional authority exists.
 
 ## Rules
 

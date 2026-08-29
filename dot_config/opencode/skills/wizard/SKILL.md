@@ -36,7 +36,7 @@ The orchestrator invocation must provide:
 
 If the orchestrator explicitly invokes Implement context but any required field is missing, return `invalid-implement-invocation` with the missing field names. Do not fall back to general context and do not generate a partial wizard.
 
-Read exactly the supplied coordination span and verify that it is the expected `REQUEST_HUMAN_ACTION`. Do not search or scan the ledger. Read only project files needed to author accurate stages. Preserve the implement workflow's prohibition on reading `docs/features/` and `docs/increments/` contents. When source context is needed, treat every present authoritative-manifest member as co-authoritative and every supplementary-manifest member as equal non-authoritative context that cannot create or override a required manual action.
+Read exactly the supplied coordination span and verify that it is the expected `REQUEST_HUMAN_ACTION`. Do not search or scan the ledger. Read only project files needed to author accurate stages. Preserve the implement workflow's prohibition on reading `docs/features/` and `docs/increments/` contents. Read PRD details only through exact paths in the supplied authoritative manifest and never enumerate `docs/prd/` independently. When source context is needed, treat every present authoritative-manifest member as co-authoritative and every supplementary-manifest member as equal non-authoritative context that cannot create or override a required manual action.
 
 Before generating anything, verify that the task genuinely requires human access, credentials, approval, dashboard interaction, physical action, another capability unavailable to the orchestrator and its agents, or the user's explicit selection of line-counter installation at Implement's Final Alignment sizing gate. That sizing-gate selection is a narrow exception: treat global package-manager or system-tool mutation as human-owned even when an agent could technically invoke part of it. If no condition applies, return `not-human-only` with the reason instead of creating a wizard.
 
@@ -69,11 +69,11 @@ Only the orchestrator may invoke this context from the `update` workflow. The in
 - expected outputs or artifacts and secret classification for each value;
 - a safe verification contract and the blocked Update work;
 - the user's invocation text; and
-- every individually selected documentation path relevant to the action.
+- every exact selected or root-expanded documentation path relevant to the action.
 
 If a required input is missing, return `invalid-update-invocation` with the missing field names. Do not fall back to general or Implement context or generate a partial wizard.
 
-Verify first that the action genuinely requires human access or authority unavailable to the orchestrator. If not, return `not-human-only`. Under `docs/`, read applicable `docs/agents/` instructions and only the exact individually selected `docs/product-specification.md`, `docs/features/...`, or `docs/research/...` files supplied by the orchestrator. Do not enumerate documentation directories, discover adjacent files, follow documentation links, read `.temp/subagents.md`, or emit implementation signals.
+Verify first that the action genuinely requires human access or authority unavailable to the orchestrator. If not, return `not-human-only`. Under `docs/`, read applicable `docs/agents/` instructions and only the exact `docs/product-specification.md`, `docs/prd/...`, `docs/features/...`, `docs/research/...`, or other documentation paths supplied by the orchestrator's immutable selection manifest. The orchestrator has already expanded a selected PRD root; do not enumerate documentation directories, discover adjacent files, follow documentation links, read `.temp/subagents.md`, or emit implementation signals.
 
 By default write the ephemeral script to `.temp/wizards/update-<ACTION_ID>.sh`. Preserve the template library unchanged, never embed secrets, validate with `bash -n` and `shellcheck` when available, make it executable, and do not run it end to end.
 
