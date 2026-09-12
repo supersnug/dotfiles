@@ -5,3 +5,5 @@
     spawn-sh-at-startup "dbus-update-activation-environment --systemd --all" 
     spawn-sh-at-startup "/usr/bin/gnome-keyring-daemon --start --components=secrets"
     spawn-sh-at-startup "kdeconnect-indicator"
+    spawn-sh-at-startup "localsend --hidden"
+    spawn-sh-at-startup "copyq --start-server"
