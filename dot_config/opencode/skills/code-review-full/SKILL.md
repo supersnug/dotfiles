@@ -13,6 +13,8 @@ Both axes run as dedicated **parallel one-shot subagents** so they do not pollut
 
 This is a manually invoked workflow. Do not invoke it on behalf of a user or from another agent or skill. If the caller is not the user, return `invalid-agent-caller` without beginning a review.
 
+Use concurrent foreground `subagent` calls when review results are the next required work. If independent orchestrator work remains, use `background: true`, retain each returned `sessionID`, and consume completion notifications without polling. A launch acknowledgement is not a completed review. Keep the reviewed scope stable and collect both completed axis results before aggregation or repair.
+
 ## Process
 
 ### 1. Establish the review scope

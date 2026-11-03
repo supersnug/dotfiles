@@ -108,7 +108,7 @@ Review the complete committed range `BASE_SHA..HEAD`. Prepare one immutable revi
 - relevant project-native validation commands; and
 - every explicit prompt-level restriction added or overridden for an affected review role, with its changed rule, target, behavior, scope, start condition, and expiry, or `none`.
 
-Launch exactly these four fresh one-shot agents concurrently in one parallel task call:
+Launch exactly these four fresh one-shot agents using concurrent `subagent` calls. Use foreground calls when their results are the next required work. Use `background: true` only when the orchestrator has independent work to continue; retain each returned `sessionID`, consume completion notifications without polling, and join all four completed results before classifying the review. A launch acknowledgement is not a review result:
 
 1. `standards-code-reviewer`, unchanged, with the Standards-axis prompt contract, full smell baseline, and severity scale from the `code-review` skill. This is standalone review, not Implement context.
 2. `spec-code-reviewer`, unchanged, using the invocation text as its primary specification and selected docs as explicitly identified supplementary input. This is standalone review, not Implement context.

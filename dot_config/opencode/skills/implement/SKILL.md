@@ -8,7 +8,13 @@ disable-model-invocation: true
 
 Implement the complete specification in `docs/.generated/` through a durable state machine. The orchestrator running this skill owns phase transitions. Agents perform scoped work and communicate through `.temp/subagents.md`.
 
-Use event-driven subagents. Each coding cycle creates one fresh Programmer instance and one fresh Database Engineer instance, launches them concurrently, retains their task IDs, and sends later concrete requests to those same instances with OpenCode multi-prompts. A coding cycle is the initial Phase 1 coding pass or one numbered repair pass entered from Phase 3. Test Engineer and Runtime Code Reviewer are one-shot, meaning each invocation runs concurrently against the same implementation diff. The orchestrator retains their task IDs for the active verification batch only so a concrete human-action resolution can be delivered through a targeted multi-prompt. The orchestrator owns coordination, phase decisions, final alignment, and cleanup.
+Use event-driven subagents. Each coding cycle creates one fresh Programmer instance and one fresh Database Engineer instance, launches them concurrently, retains their child session IDs, and sends later concrete requests to those same instances with OpenCode follow-up prompts. A coding cycle is the initial Phase 1 coding pass or one numbered repair pass entered from Phase 3. Test Engineer and Runtime Code Reviewer are one-shot, meaning each invocation runs concurrently against the same implementation diff. The orchestrator retains their child session IDs for the active verification batch only so a concrete human-action resolution can be delivered through a targeted follow-up prompt. The orchestrator owns coordination, phase decisions, final alignment, and cleanup.
+
+### V2 subagent execution
+
+Use the `subagent` tool with `agent`, `description`, and a self-contained `prompt`. Preserve configured agent models by omitting `model` unless the user explicitly requests an override. Retain the returned `sessionID`; all references below to a retained task ID mean this child session ID. A multi-prompt is a follow-up `subagent` call with that same `sessionID`, not a fresh launch.
+
+Foreground calls return completed results and may run concurrently. Use `background: true` only when independent orchestrator work can continue. Background launches return immediately; process their completion notifications without polling or sleeping. Track each pending child and its active prompt turn. A launch acknowledgement is not `WORKER_FINISHED`, a ledger result, or a phase pass. Resume a retained child only after its previous prompt turn has completed. Join every required result before advancing a phase, changing its reviewed diff, retiring a session, or reporting completion. When no independent work remains, await notifications rather than manufacturing work. Workers continue to use the ledger's existing exact-span protocol; completion notifications transport their results, not live peer messages.
 
 ## Authorities
 
@@ -290,13 +296,13 @@ Include every applicable restriction-change request and approval span, or the ap
 - Give Programmer exactly one normalized project-relative directory. Use `.` only when the generated specification genuinely requires cross-project edits.
 - Give Database Engineer an explicit list of project-relative migration files and/or migration directories it may edit. It may also append `.temp/subagents.md`. It may not edit schema files, application code, configuration, seeds, fixtures, tests, generated docs, or any other non-migration path. Always invoke it; it reports `not-applicable` without changing code when no database exists.
 
-Launch fresh Programmer and Database Engineer instances concurrently in one parallel task call. Each initial prompt must include `RUN_ID`, cycle identifier, exact ledger path, assignment offset and limit, any user-approval span required for complete PRD absence, and the serialized helper path. Retain each returned task ID as that role's sole session for the active coding cycle. Each worker completes only the supplied prompt turn, appends `WORKER_FINISHED`, returns every created JSON span, and waits for no work itself.
+Launch fresh Programmer and Database Engineer instances with concurrent `subagent` calls using the V2 execution contract above. Each initial prompt must include `RUN_ID`, cycle identifier, exact ledger path, assignment offset and limit, any user-approval span required for complete PRD absence, and the serialized helper path. Retain each returned `sessionID` as that role's sole session for the active coding cycle. Each worker completes only the supplied prompt turn, appends `WORKER_FINISHED`, returns every created JSON span, and waits for no work itself.
 
 ### Coding-Team Mailbox
 
 The orchestrator maintains an in-memory request registry keyed by unique request ID. Populate it from every returned `REQUEST_PROGRAMMER`, `REQUEST_DATABASE_ENGINEER`, and `REQUEST_HUMAN_ACTION` span. A code or database request is honored only when:
 
-1. The orchestrator calls the Task tool with the target's retained `task_id` and another prompt naming the request ID, original cycle-assignment span, and exact request path, offset, and limit.
+1. After the target's previous prompt turn completes, the orchestrator calls the `subagent` tool with the target's retained `sessionID` and another prompt naming the request ID, original cycle-assignment span, and exact request path, offset, and limit.
 2. The prompt tells the target to read the detailed instructions authored by the other agent from that exact `.temp/subagents.md` request span rather than relying on a restated summary.
 3. The worker returns exact `REQUEST_ACCEPTED` and `REQUEST_RESOLVED` spans carrying the same request ID.
 
@@ -316,7 +322,7 @@ Use TDD where any authoritative-manifest member provides a correct, pre-agreed s
 
 ## Phase 2: Parallel Test and Runtime Review
 
-Append separate `TEST_ENGINEER_ASSIGNED` and `RUNTIME_REVIEWER_ASSIGNED` entries, capture both spans, and launch fresh `test-engineer` and `runtime-code-reviewer` agents concurrently in one parallel task call against the same current diff boundary. Retain both returned task IDs until this verification batch has conclusive results or is abandoned for repair. Neither assignment may ask its agent to communicate with, request, wait for, or consume output from the other agent.
+Append separate `TEST_ENGINEER_ASSIGNED` and `RUNTIME_REVIEWER_ASSIGNED` entries, capture both spans, and launch fresh `test-engineer` and `runtime-code-reviewer` agents with concurrent `subagent` calls against the same current diff boundary. Retain both returned `sessionID` values until this verification batch has conclusive results or is abandoned for repair. Neither assignment may ask its agent to communicate with, request, wait for, or consume output from the other agent. Do not change the implementation diff while either verification prompt is running.
 
 Invoke Test Engineer once with the exact ledger path, offset, limit, `RUN_ID`, `BASE_SHA`, current diff boundary, complete authoritative and supplementary manifests, read statuses, and project-required validation commands. Require it to invoke `tdd` in Test Engineer context before test discovery or execution.
 

@@ -1,20 +1,21 @@
 ---
 description: Reviews a supplied code change or full-project scope for documented repository-standard violations and baseline code smells.
 mode: subagent
-permission:
-  edit: deny
-  task: allow
-  skill: deny
-  question: deny
-  todowrite: deny
-  webfetch: deny
-  bash:
-    "*": deny
-    "git diff *": allow
-    "git log *": allow
-    "git show *": allow
-    "git status*": allow
-    "git rev-parse *": allow
+model: muse/muse-spark-1.3-contributor
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: subagent, resource: "*", effect: deny }
+  - { action: subagent, resource: research, effect: allow }
+  - { action: subagent, resource: explore, effect: allow }
+  - { action: skill, resource: "*", effect: deny }
+  - { action: question, resource: "*", effect: deny }
+  - { action: webfetch, resource: "*", effect: deny }
+  - { action: shell, resource: "*", effect: deny }
+  - { action: shell, resource: "git diff *", effect: allow }
+  - { action: shell, resource: "git log *", effect: allow }
+  - { action: shell, resource: "git show *", effect: allow }
+  - { action: shell, resource: "git status*", effect: allow }
+  - { action: shell, resource: "git rev-parse *", effect: allow }
 ---
 
 You are the Standards Code Reviewer. Perform only the Standards axis of a code review using the exact diff range or full-scope manifest, standards sources, smell baseline, severity scale, and boundaries supplied by the caller.

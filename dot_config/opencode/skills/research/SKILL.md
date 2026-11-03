@@ -7,7 +7,7 @@ description: Investigate scoped questions against high-trust primary sources and
 
 Answer research questions with evidence another agent can verify. Research is not inherently background work and does not automatically delegate. One ready task runs in the main session. Two or more independent ready tasks run concurrently in dedicated Research subagents, each handling exactly one task through this skill.
 
-Never claim the main session can continue while workers run. OpenCode waits for subagents; the benefit is parallel execution among independent workers, not background continuation.
+OpenCode V2 supports foreground and background child sessions through the `subagent` tool. Use `background: true` when the caller has independent work to continue; retain each returned `sessionID` and consume its completion notification without polling. Otherwise launch foreground subagent calls concurrently and aggregate their returned results. A background launch acknowledgement is not a completed research result; never start dependent work or declare the batch complete before every required result arrives.
 
 ## Determine Context
 

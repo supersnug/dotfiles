@@ -57,7 +57,7 @@ Return a structured handoff containing:
 - safe verification steps for the orchestrator;
 - cleanup rule: delete the ephemeral script after verified completion unless the user requests a repeatable checked-in wizard.
 
-The orchestrator appends `WIZARD_READY`, asks the user to run the script, verifies completion, and appends `HUMAN_ACTION_RESOLVED`. It re-invokes a requesting worker through its retained task ID, but an orchestrator-originated Final Alignment line-counter request resumes the blocked sizing gate directly without invoking a worker. This skill never appends those signals and never claims the human action completed.
+The orchestrator appends `WIZARD_READY`, asks the user to run the script, verifies completion, and appends `HUMAN_ACTION_RESOLVED`. After the requesting worker's previous prompt turn completes, it re-invokes that worker through the `subagent` tool with its retained `sessionID`, but an orchestrator-originated Final Alignment line-counter request resumes the blocked sizing gate directly without invoking a worker. This skill never appends those signals and never claims the human action completed.
 
 ## Update Context
 

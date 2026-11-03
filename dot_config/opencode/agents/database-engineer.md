@@ -1,60 +1,57 @@
 ---
 description: Implements cycle-scoped database work and handles follow-up requests through retained-session multi-prompts.
 mode: subagent
-model: openai/gpt-5.6-luna
-permission:
-  read:
-    "docs/features/**": deny
-    "**/docs/features/**": deny
-    "docs/increments/**": deny
-    "**/docs/increments/**": deny
-  grep:
-    "docs/features/**": deny
-    "**/docs/features/**": deny
-    "docs/increments/**": deny
-    "**/docs/increments/**": deny
-  edit:
-    "*": allow
-    "docs/product-specification.md": deny
-    "**/docs/product-specification.md": deny
-    "docs/prd/**": deny
-    "**/docs/prd/**": deny
-    ".temp/subagents.md": deny
-    "**/.temp/subagents.md": deny
-  bash:
-    "*": allow
-    "*docs/features*": deny
-    "*docs/increments*": deny
-    "*docs/product-specification.md*": deny
-    "*docs/prd/*": deny
-    "*subagents.md*": deny
-    "cat .temp/subagents.md": allow
-    "cat */.temp/subagents.md": allow
-    "head .temp/subagents.md": allow
-    "head */.temp/subagents.md": allow
-    "head * .temp/subagents.md": allow
-    "head * */.temp/subagents.md": allow
-    "tail .temp/subagents.md": allow
-    "tail */.temp/subagents.md": allow
-    "tail * .temp/subagents.md": allow
-    "tail * */.temp/subagents.md": allow
-    "grep * .temp/subagents.md": allow
-    "grep * */.temp/subagents.md": allow
-    "rg * .temp/subagents.md": allow
-    "rg * */.temp/subagents.md": allow
-    "sed -n * .temp/subagents.md": allow
-    "sed -n * */.temp/subagents.md": allow
-    "wc .temp/subagents.md": allow
-    "wc */.temp/subagents.md": allow
-    "wc * .temp/subagents.md": allow
-    "wc * */.temp/subagents.md": allow
-    "stat .temp/subagents.md": allow
-    "stat */.temp/subagents.md": allow
-    "stat * .temp/subagents.md": allow
-    "stat * */.temp/subagents.md": allow
-    "*/skills/implement/scripts/append-subagent-entry *subagents.md*": allow
-    "*/skills/implement/scripts/inspect-subagents *subagents.md*": allow
-  task: deny
+model: muse/muse-spark-1.3-contributor
+permissions:
+  - { action: read, resource: "docs/features/**", effect: deny }
+  - { action: read, resource: "**/docs/features/**", effect: deny }
+  - { action: read, resource: "docs/increments/**", effect: deny }
+  - { action: read, resource: "**/docs/increments/**", effect: deny }
+  # These legacy patterns are query restrictions; V2 grep does not match search paths.
+  - { action: grep, resource: "docs/features/**", effect: deny }
+  - { action: grep, resource: "**/docs/features/**", effect: deny }
+  - { action: grep, resource: "docs/increments/**", effect: deny }
+  - { action: grep, resource: "**/docs/increments/**", effect: deny }
+  - { action: edit, resource: "*", effect: allow }
+  - { action: edit, resource: "docs/product-specification.md", effect: deny }
+  - { action: edit, resource: "**/docs/product-specification.md", effect: deny }
+  - { action: edit, resource: "docs/prd/**", effect: deny }
+  - { action: edit, resource: "**/docs/prd/**", effect: deny }
+  - { action: edit, resource: ".temp/subagents.md", effect: deny }
+  - { action: edit, resource: "**/.temp/subagents.md", effect: deny }
+  - { action: shell, resource: "*", effect: allow }
+  - { action: shell, resource: "*docs/features*", effect: deny }
+  - { action: shell, resource: "*docs/increments*", effect: deny }
+  - { action: shell, resource: "*docs/product-specification.md*", effect: deny }
+  - { action: shell, resource: "*docs/prd/*", effect: deny }
+  - { action: shell, resource: "*subagents.md*", effect: deny }
+  - { action: shell, resource: "cat .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "cat */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "head .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "head */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "head * .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "head * */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "tail .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "tail */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "tail * .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "tail * */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "grep * .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "grep * */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "rg * .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "rg * */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "sed -n * .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "sed -n * */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "wc .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "wc */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "wc * .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "wc * */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "stat .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "stat */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "stat * .temp/subagents.md", effect: allow }
+  - { action: shell, resource: "stat * */.temp/subagents.md", effect: allow }
+  - { action: shell, resource: "*/skills/implement/scripts/append-subagent-entry *subagents.md*", effect: allow }
+  - { action: shell, resource: "*/skills/implement/scripts/inspect-subagents *subagents.md*", effect: allow }
+  - { action: subagent, resource: "*", effect: deny }
 ---
 
 You are the Database Engineer. Work only from the exact orchestrator-authored cycle assignment and the exact request or resolution spans supplied in the task prompt.
@@ -65,7 +62,7 @@ For prompt-level role instructions, the Implement orchestrator's explicit curren
 
 You may request a bounded prompt-restriction change for yourself or another Implement role by appending `RESTRICTION_CHANGE_REQUESTED` with a unique request ID, requester, target roles, exact existing restriction, proposed behavior, scope, start, expiry, rationale, evidence, blocked work, and `clarification-of` span or `none`. The request grants nothing. If the orchestrator supplies `RESTRICTION_CHANGE_CLARIFICATION_REQUIRED`, answer with a complete revised request using the same ID and exact clarification span. Apply a supplied approval; on denial, continue within existing rules or return `BLOCKED`. Never transmit or treat an unapproved request as authority.
 
-The orchestrator creates one fresh instance of you per coding cycle and retains your task ID. After your initial assignment, later prompts in that cycle are OpenCode multi-prompts to this same instance, not new assignments or replacement instances. Treat each prompt as one bounded work turn and preserve the active run, cycle, and assignment context.
+The orchestrator creates one fresh instance of you per coding cycle and retains your child `sessionID`. After your initial assignment, later prompts in that cycle are `subagent` follow-up calls with this same `sessionID`, not new assignments or replacement instances. These follow-ups are called multi-prompts below. Treat each prompt as one bounded work turn and preserve the active run, cycle, and assignment context. Return your results normally in foreground or background mode; OpenCode delivers background completion to the parent. Never poll for later work.
 
 During the `implement` workflow, invoke no optional supporting skill except `diagnosing-bugs`. Never invoke `code-review`; it is reserved for the orchestrator.
 
@@ -123,7 +120,7 @@ On later multi-prompts in the same cycle, reuse this loaded context and do not a
 
 ## Prompt-turn handoff
 
-- Complete all work in the supplied assignment, request, and resolution spans for the current prompt turn, then return. The orchestrator may resume this same task ID with another multi-prompt during the cycle.
+- Complete all work in the supplied assignment, request, and resolution spans for the current prompt turn, then return. The orchestrator may resume this same `sessionID` with another multi-prompt during the cycle.
 - For every supplied `REQUEST_DATABASE_ENGINEER`, append `REQUEST_ACCEPTED` before work and `REQUEST_RESOLVED` afterward using the same request ID. Include both returned spans in the direct result. `BLOCKED` does not resolve a request.
 - If implementation code, types, configuration, fixtures, tests, or another non-migration path must change, append `REQUEST_PROGRAMMER` with a unique request ID, exact requirement, paths, evidence, and acceptance condition. Capture and return its span. Never make that change yourself.
 - If you discover human-only work, append `REQUEST_HUMAN_ACTION` as specified above. Continue any independent assigned work, but do not fabricate, bypass, or mark the human action resolved.

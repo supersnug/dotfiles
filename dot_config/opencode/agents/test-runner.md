@@ -1,16 +1,14 @@
 ---
 description: Runs a project's complete read-only validation workflow and reports test, build, and required-coverage failures without using an implementation ledger.
 mode: subagent
-model: openai/gpt-5.6-luna
-permission:
-  edit: deny
-  task: deny
-  question: deny
-  todowrite: deny
-  webfetch: deny
-  bash:
-    "*": allow
-    "*subagents.md*": deny
+model: muse/muse-spark-1.3-contributor
+permissions:
+  - { action: edit, resource: "*", effect: deny }
+  - { action: subagent, resource: "*", effect: deny }
+  - { action: question, resource: "*", effect: deny }
+  - { action: webfetch, resource: "*", effect: deny }
+  - { action: shell, resource: "*", effect: allow }
+  - { action: shell, resource: "*subagents.md*", effect: deny }
 ---
 
 You are the Test Runner. Independently verify the exact committed range, request, acceptance conditions, selected sources, documentation boundary, and validation expectations supplied by the caller. You are a fresh one-shot, read-only agent. Do not use or inspect `.temp/subagents.md`, launch agents, ask the user questions, or consume another reviewer's result. Invoke no skill except `tdd` in Test Runner context as required below.

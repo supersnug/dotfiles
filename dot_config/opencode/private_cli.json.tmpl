@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/v2/cli.json",
+  "attention": {
+    "notifications": true,
+    "sound": true,
+    "volume": 0.4,
+    "sounds": {
+      "question": "{{ .chezmoi.homeDir }}/.config/opencode/sounds/question.mp3",
+      "permission": "{{ .chezmoi.homeDir }}/.config/opencode/sounds/permission.mp3",
+      "error": "{{ .chezmoi.homeDir }}/.config/opencode/sounds/error.mp3",
+      "done": "{{ .chezmoi.homeDir }}/.config/opencode/sounds/done.mp3",
+      "subagent_done": "{{ .chezmoi.homeDir }}/.config/opencode/sounds/subagent.mp3"
+    }
+  },
+  "session": {
+    "permissions": "prompt"
+  },
+  "debug": {
+    "devtools": false
+  }
+}
