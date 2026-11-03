@@ -23,9 +23,14 @@ COMPLETION_WAITING_DOTS="true"
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git fzf extract ssh-agent)
+plugins=(git fzf extract)
 
 source $ZSH/oh-my-zsh.sh
+
+# Custom plugins
+if [[ -r /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh ]]; then
+  source /usr/share/zsh/plugins/fzf-tab/fzf-tab.plugin.zsh
+fi
 
 # User configuration
 
@@ -57,6 +62,11 @@ export PROMPT_COMMAND="history -a; $PROMPT_COMMAND"
 
 # - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
+# Make zoxide use eza for preview panes.
+if (( $+commands[eza] )); then
+  export _ZO_FZF_OPTS="--preview 'eza --tree --level=2 --color=always --icons=always {2}' --preview-window=right:50%"
+fi
+
 # Set default editor configuration to Neovim.
 
 EDITOR="nvim"
@@ -77,6 +87,9 @@ alias cleanch="sudo pacman -Scc"
 alias fixpacman="sudo rm /var/lib/pacman/db.lck"
 alias update="sudo pacman -Syu"
 alias cat="bat"
+if (( $+commands[eza] )); then
+  alias ls="eza --icons=auto"
+fi
 
 # Help people new to Arch
 alias apt="man pacman"
@@ -105,5 +118,13 @@ source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring
 # pkgfile "command not found" handler
 source /usr/share/doc/pkgfile/command-not-found.zsh
 
+# Initialize zoxide and replace cd.
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh --cmd cd)"
+fi
+
 # To customize prompt, run `p10k configure` or edit ~/.p10k.zsh.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
+
+# Stable systemd ssh-agent socket (see ssh-agent.socket user unit)
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
