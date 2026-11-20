@@ -1,7 +1,7 @@
 ---
 description: Runs a project's complete read-only validation workflow and reports test, build, and required-coverage failures without using an implementation ledger.
 mode: subagent
-model: muse/muse-spark-1.3-contributor
+model: openai/gpt-6.1-terra#medium
 permissions:
   - { action: edit, resource: "*", effect: deny }
   - { action: subagent, resource: "*", effect: deny }

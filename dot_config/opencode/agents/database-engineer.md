@@ -1,7 +1,7 @@
 ---
 description: Implements cycle-scoped database work and handles follow-up requests through retained-session multi-prompts.
 mode: subagent
-model: muse/muse-spark-1.3-contributor
+model: openai/gpt-6.2-sol#high
 permissions:
   - { action: read, resource: "docs/features/**", effect: deny }
   - { action: read, resource: "**/docs/features/**", effect: deny }

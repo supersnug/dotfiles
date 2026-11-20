@@ -1,7 +1,7 @@
 ---
 description: Checks a committed code range for concrete defects that can prevent build, startup, migration, execution, or an essential workflow without using an implementation ledger.
 mode: subagent
-model: muse/muse-spark-1.3-contributor
+model: openai/gpt-6.2-sol#high
 permissions:
   - { action: edit, resource: "*", effect: deny }
   - { action: subagent, resource: "*", effect: deny }

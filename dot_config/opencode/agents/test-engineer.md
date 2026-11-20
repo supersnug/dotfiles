@@ -1,7 +1,7 @@
 ---
 description: Detects a project's testing environment and runs the appropriate checks to expose implementation and runtime errors.
 mode: subagent
-model: muse/muse-spark-1.3-contributor
+model: openai/gpt-6.1-terra#high
 permissions:
   - { action: read, resource: "docs/features/**", effect: deny }
   - { action: read, resource: "**/docs/features/**", effect: deny }

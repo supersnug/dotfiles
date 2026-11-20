@@ -1,7 +1,7 @@
 ---
 description: Executes one scoped research task by loading the Research skill and returns its evidence-backed result.
 mode: subagent
-model: muse/muse-spark-1.3-contributor
+model: openai/gpt-6.1-terra#high
 permissions:
   - { action: subagent, resource: "*", effect: deny }
 ---

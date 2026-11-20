@@ -1,7 +1,7 @@
 ---
 description: Reviews a supplied code change or full-project scope for documented repository-standard violations and baseline code smells.
 mode: subagent
-model: muse/muse-spark-1.3-contributor
+model: openai/gpt-6.1-terra#high
 permissions:
   - { action: edit, resource: "*", effect: deny }
   - { action: subagent, resource: "*", effect: deny }

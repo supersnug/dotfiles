@@ -1,7 +1,7 @@
 ---
 description: Reviews a supplied code change or full-project scope for missing, extraneous, or incorrectly implemented specification requirements.
 mode: subagent
-model: muse/muse-spark-1.3-contributor
+model: openai/gpt-6.2-astra#high
 permissions:
   - { action: edit, resource: "*", effect: deny }
   - { action: subagent, resource: "*", effect: deny }

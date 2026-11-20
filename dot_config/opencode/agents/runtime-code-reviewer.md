@@ -1,7 +1,7 @@
 ---
 description: Reviews code only for defects that can make an application fail to build, start, execute, or complete an essential workflow.
 mode: subagent
-model: muse/muse-spark-1.3-contributor
+model: openai/gpt-6.2-sol#high
 permissions:
   - { action: read, resource: "docs/features/**", effect: deny }
   - { action: read, resource: "**/docs/features/**", effect: deny }
