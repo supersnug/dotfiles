@@ -11,6 +11,14 @@ binds {
     // ─── Applications ───
     Mod+Return                          hotkey-overlay-title="Open Terminal: Kitty" { spawn "kitty"; }
     Mod+B                               hotkey-overlay-title="Open Browser: firefox" { spawn "firefox"; }
+    Ctrl+Alt+Space                      repeat=false hotkey-overlay-title="Toogle Dictation" {
+    //  added in next release
+    //  press { spawn "hex" "dictation" "start"; }
+    //  release { spawn "hex" "dictation" "stop"; }
+      spawn-sh "hex dictation toggle";
+    }
+
+    F9 { spawn-sh "hex annotate toggle"; }
 
     // --- Noctalia ---
     Mod+Shift+Return                    hotkey-overlay-title="Open Wallpaper Selector: noctalia wallpaper toggle" { spawn-sh "noctalia msg panel-toggle wallpaper"; }
