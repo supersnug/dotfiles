@@ -257,7 +257,7 @@ def main():
         print(json.dumps({"computer": socket.gethostname(), **list_sessions(args)}, ensure_ascii=False, indent=2))
         return
     if args.command in ("start", "send"):
-        prompt = sys.stdin.read()
+        prompt = sys.stdin.read().rstrip("\r\n")
         if not prompt.strip():
             parser.error("Provide a non-empty prompt on stdin.")
 

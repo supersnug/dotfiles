@@ -83,23 +83,23 @@ class BridgeTests(unittest.TestCase):
                 self.cli("jobs", *args)
         self.run_api.assert_not_called()
 
-    def test_prompt_routes(self):
+    def test_prompt_routes_strip_only_trailing_line_endings(self):
         project = str(Path(__file__).resolve().parent)
-        for args, delivery, initial_call in (
-            (["start", "--project", project], "queue",
+        body = "\n  Review this.\r\nKeep this line.\nAnd these spaces.  "
+        for args, delivery, ending, initial_call in (
+            (["start", "--project", project], "queue", "\n",
              ["post", "/api/session", "--data", json.dumps({"location": {"directory": project}})]),
-            (["send", SESSION], "queue", ["get", SESSION_PATH]),
-            (["send", SESSION, "--steer"], "steer", ["get", SESSION_PATH]),
+            (["send", SESSION], "queue", "\r", ["get", SESSION_PATH]),
+            (["send", SESSION, "--steer"], "steer", "\r\n\n\r\n", ["get", SESSION_PATH]),
         ):
             with self.subTest(args=args):
                 self.run_api.reset_mock()
                 self.run_api.side_effect = [success({"id": SESSION}), success({"id": "msg_test", "delivery": delivery})]
-                prompt = "  Review this.\nKeep this line.\n"
-                self.cli(*args, stdin=prompt)
+                self.cli(*args, stdin=body + ending)
                 initial, submit = [call.args[0] for call in self.run_api.call_args_list]
                 self.assertEqual(initial, ["opencode", "api", *initial_call])
                 self.assertEqual(submit[:-1], ["opencode", "api", "post", SESSION_PATH + "/prompt", "--data"])
-                self.assertEqual(json.loads(submit[-1]), {"text": LABEL + "\n" + prompt, "delivery": delivery})
+                self.assertEqual(json.loads(submit[-1]), {"text": LABEL + "\n" + body, "delivery": delivery})
 
     def test_blank_input_still_rejected(self):
         for args in (["start", "--project", "."], ["send", SESSION], ["send", SESSION, "--steer"]):
