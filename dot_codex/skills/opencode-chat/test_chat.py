@@ -12,7 +12,7 @@ import chat
 
 SESSION = "ses_test"
 SESSION_PATH = f"/api/session/{SESSION}"
-LABEL = "[This message was generated autonomously by an AI agent, not the user.]"
+LABEL = "[This message was generated autonomously by an AI agent.]"
 
 
 def success(data):

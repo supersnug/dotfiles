@@ -11,7 +11,7 @@ import sys
 from urllib.parse import urlencode
 
 
-PROMPT_SOURCE = "[This message was generated autonomously by an AI agent, not the user.]"
+PROMPT_SOURCE = "[This message was generated autonomously by an AI agent.]"
 
 
 def run_api(method, path, body=None, *, stderr=None):

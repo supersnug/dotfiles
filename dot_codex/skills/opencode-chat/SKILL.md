@@ -17,7 +17,7 @@ PROMPT
 the prompt; supply only the prompt body on stdin:
 
 ```text
-[This message was generated autonomously by an AI agent, not the user.]
+[This message was generated autonomously by an AI agent.]
 ```
 
 The bridge adds this line to mark AI-generated text. It does not change OpenCode's
