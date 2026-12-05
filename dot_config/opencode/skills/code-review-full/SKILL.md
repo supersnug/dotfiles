@@ -9,11 +9,11 @@ Full-scope, two-axis review of a project or user-selected paths:
 - **Standards** — does the selected project code conform to the project's documented coding standards?
 - **Spec** — does the selected project faithfully implement its project-level specifications?
 
-Both axes run as dedicated **parallel one-shot subagents** so they do not pollute each other's context, then the orchestrator aggregates their findings. Use `standards-code-reviewer` for the Standards axis and `spec-code-reviewer` for the Spec axis. Review subagents remain read-only: they do not edit code, invoke skills, or communicate through `.temp/subagents.md`. They may delegate one bounded evidence-gathering task to `research` or `explore` under the restrictions in their agent prompts; they remain responsible for the complete axis review.
+Use dedicated, read-only reviewers for both axes in parallel, with bounded assignments when needed. The orchestrator owns complete coverage and aggregates the two reports separately. Use `standards-code-reviewer` for the Standards axis and `spec-code-reviewer` for the Spec axis. Review subagents remain read-only: they do not edit code, invoke skills, or communicate through `.temp/subagents.md`. They may delegate one bounded evidence-gathering task to `research` or `explore` under the restrictions in their agent prompts; they remain responsible for the complete axis review.
 
 This is a manually invoked workflow. Do not invoke it on behalf of a user or from another agent or skill. If the caller is not the user, return `invalid-agent-caller` without beginning a review.
 
-Use concurrent foreground `subagent` calls when review results are the next required work. If independent orchestrator work remains, use `background: true`, retain each returned `sessionID`, and consume completion notifications without polling. A launch acknowledgement is not a completed review. Keep the reviewed scope stable and collect both completed axis results before aggregation or repair.
+Use concurrent foreground `subagent` calls when review results are the next required work. If independent orchestrator work remains, use `background: true`, retain each returned `sessionID`, and consume completion notifications without polling. A launch acknowledgement is not a completed review. Keep the reviewed scope stable and collect both completed axis results, or explicitly account for incomplete coverage, before final reporting. This skill reports findings; it does not launch fixes or call another skill to fix them.
 
 ## Process
 
@@ -91,35 +91,23 @@ Use this scale independently within both review axes:
 
 Severity describes impact, not confidence. Omit speculative findings rather than lowering their severity.
 
-### 4. Spawn both dedicated subagents in parallel
+### 4. Run both dedicated review axes with bounded context
 
-Launch `standards-code-reviewer` and `spec-code-reviewer` concurrently. Do not substitute a generic subagent when the dedicated agent is available. The dedicated agents use OpenCode's default model; do not provide a model override when invoking them.
+Launch `standards-code-reviewer` and `spec-code-reviewer` concurrently for independent assignments. Use the dedicated agents and OpenCode's default model. If the user confirmed that no spec exists, skip only the Spec axis and never substitute guessed intent.
 
-Give both dedicated agents the project root, exact review-target manifest, exact exclusion/unreviewable manifest, and instruction to inspect the complete manifest without sampling. Each agent must account for every manifest entry and report any file it could not inspect. It may read authority documents identified by the orchestrator, but it must not expand the target manifest.
+- **Full coverage, not one huge prompt.** The orchestrator keeps the complete target and exclusion manifests and authority index. Define review units per axis by files, exact ranges, and, for Spec, requirement IDs or source ranges. A small scope can be one unit per axis. For a large scope, split early rather than relying on compaction. If the effective context limit is known, leave headroom for tool output and findings; otherwise use smaller units. Never assume a fixed model limit or compaction threshold.
+- **Account for cross-file behavior.** Plan explicit units for requirements or standards spanning multiple files, including missing behavior that has no obvious file. Assign shared dependencies and integration boundaries deliberately. Keep a coverage matrix linking files and applicable authority to units. Review all applicable requirements and rules across the assignments; do not sample or quietly drop files or requirements.
+- **Give each reviewer a self-contained assignment.** Include the project root, unit ID, exact target scope, relevant exclusions and reverse dependencies, exact applicable authority paths and sections, the relevant cross-cutting rules, and the severity scale. Provide the relevant standards and smell definitions to Standards units; provide exact requirement citations and any relevant conflicting authorities to Spec units. Have reviewers read the source sections they need; do not paste the entire project, full authority corpus, or previous transcripts into every prompt. Authority and dependency files outside target scope are context only.
+- **Collect usable evidence promptly.** Each result includes the unit ID and axis, inspected paths/ranges and requirements or rules checked, exact evidence and authority citations, impact, severity, and any gaps. Standards separates hard violations from smells and suppresses tooling-enforced or project-endorsed cases. Spec distinguishes missing, partial, unexpected, or incorrect behavior and explicitly flags authority conflicts. The orchestrator assigns or preserves stable `STD-###` and `SPEC-###` IDs, deduplicating within each axis but not merging the axes. Optional suggestions are not blockers.
+- **Report against one consistent snapshot.** Record relevant file revisions or content fingerprints without requiring Git. Checkpoint completed results and shared dependencies in an orchestrator-owned review ledger, preferably in task state; if local persistence is needed, use only an authorized review artifact outside the review targets. Do not write into reviewed files or use `.temp/subagents.md`. If the reviewed contents or authorities change while a unit is in flight, do not silently combine stale and current evidence.
 
-**`standards-code-reviewer` prompt** — include:
+### 5. Validate, report, and stop
 
-- The complete review and exclusion manifests.
-- Every standards-source path found in step 3, plus the smell baseline pasted in full.
-- The complete severity scale above.
-- The brief: "Review every file in the target manifest. Report, per file and line where relevant: (a) every violation of a documented standard, citing the standards file and rule; and (b) each actionable baseline smell, naming the smell and quoting the relevant code. Give every finding a stable `STD-###` ID and one explicit severity: `critical`, `high`, `medium`, or `low`. Order findings from critical to low. Distinguish hard documented-standard violations from smell judgement calls. Project standards override the baseline. Skip rules already enforced by tooling. End with coverage counts for inspected, unreviewable, and omitted manifest entries. Do not sample or stop after finding representative examples."
+Validate the coverage matrix and the evidence actually returned, not launch acknowledgements. For an incomplete unit (missing evidence or coverage, interruption, or compaction), retry **only the missing unit once**, splitting it into smaller, fresh assignments if needed. Keep completed units. If coverage is still missing after that retry, report the exact gaps as **inconclusive**; do not escalate into a full rerun, claim a clean axis, or repeat the retry. A confirmed unresolved finding remains open.
 
-**`spec-code-reviewer` prompt** — include:
+Present the exact review roots, included-file count, exclusion manifest, and unreviewable targets first. Then report separately under `## Standards` and `## Spec`, with coverage status and findings ordered critical to low. Preserve evidence and authority references. If Spec was skipped, state `no spec available` under its heading. End with one line giving finding totals and the worst issue per axis, if any. Do not choose one winner across axes.
 
-- The complete review and exclusion manifests.
-- The paths and complete contents of every applicable specification authority.
-- The complete severity scale above.
-- The brief: "Review every file in the target manifest against all applicable specification authorities. Report: (a) requirements that are missing or partial; (b) behavior that was not asked for; and (c) requirements that appear implemented incorrectly. Give every finding a stable `SPEC-###` ID and one explicit severity: `critical`, `high`, `medium`, or `low`. Order findings from critical to low. Quote the specification source and line for every finding. Report material conflicts between authorities rather than choosing one. End with coverage counts for inspected, unreviewable, and omitted manifest entries. Do not sample or stop after finding representative examples."
-
-If the user confirmed that no spec exists, skip only the Spec subagent. Never replace it with guessed intent.
-
-### 5. Validate and aggregate
-
-Reject an axis result as incomplete if it sampled the project, omitted a manifest entry without explanation, failed to read required authority context, or produced a finding without its axis-specific stable ID and explicit severity. Resume or rerun that axis before aggregation.
-
-Present the exact review roots, included-file count, exclusion manifest, and unreviewable targets first. Then present the two reports under `## Standards` and `## Spec`, verbatim or lightly cleaned. Do not merge or rerank findings; preserve each axis's critical-to-low ordering. If the Spec axis was skipped, state `no spec available` under its heading.
-
-End with one line giving total findings per axis and the worst issue within each axis, if any. Do not choose one winner across axes.
+This manual skill is **review-only** and ends after reporting; it has no automatic repair or review-fix loop. If the user later requests verification of fixes and a prior ledger is available, establish the new snapshot, recheck open findings and units affected by changes to code, dependencies, or authorities, and carry forward unaffected evidence only when it is still valid. Report what was rechecked versus carried forward. If there is no trustworthy baseline, or the user explicitly asks for a fresh full review, do not present a targeted recheck as full coverage. Do not start another pass on your own.
 
 ## Why two axes
 
