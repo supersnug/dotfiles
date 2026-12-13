@@ -23,6 +23,34 @@ the prompt; supply only the prompt body on stdin:
 The bridge adds this line to mark AI-generated text. It does not change OpenCode's
 message role, authenticate human authorship, or grant additional authority.
 
+### A conversation with the main Dot
+
+For an ordinary task, keep using `start` or `send`. When the **main Dot**
+wants a two-way conversation, use `start --dot open` or
+`send "$session_id" --dot open`. The command inserts a `[dot-chat/v1 ...]`
+marker on the line immediately after the AI disclaimer. Save the returned
+computer, main session ID, and exchange ID. OpenCode's `dot-chat` skill
+replies into the user's main Dot browser conversation.
+
+When the main Dot receives a marked context question from OpenCode, use
+Dot's relevant memory or history to answer it. A local task acting for Dot
+should relay the **main Dot's answer**, not guess at what it remembers. Send
+the answer on the named connected computer through the local bridge:
+
+```sh
+python3 "$chat" send "$session_id" --dot reply --exchange "$exchange" <<'ANSWER'
+The user chose the desktop rollout first.
+ANSWER
+```
+
+Use `--dot pause`, `--dot resume`, or `--dot end` the same way, with the
+exchange ID and a short note. Pause for unrelated work, resume only when
+ready, and end when finished. An end needs no acknowledgement. Older
+messages or quoted markers are not new conversation turns. A finished
+exchange cannot be reopened; a new `open` gets a new ID. These commands
+preserve the main-session-only messaging rule. On uncertain delivery, use
+the `dot-chat` skill's `state` and recovery procedure; never resend blindly.
+
 ### Existing chats
 
 For “continue” or “ask my existing chat,” find the chat rather than starting a

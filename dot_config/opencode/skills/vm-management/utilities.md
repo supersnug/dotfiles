@@ -9,12 +9,15 @@ Each link opens one utility reference for managing guests on this host's [system
 - [virt-host-validate](references/virt-host-validate.md) — KVM readiness
 - [virt-xml-validate](references/virt-xml-validate.md) — XML schemas
 - [virt-qemu-qmp-proxy](references/virt-qemu-qmp-proxy.md) — QMP diagnostic access
+- [virt-pki-validate](references/virt-pki-validate.md), [virt-pki-query-dn](references/virt-pki-query-dn.md) — check libvirt TLS material and identify a certificate's distinguished name
+- [virt-qemu-sev-validate](references/virt-qemu-sev-validate.md) — verify an AMD SEV/SEV-ES launch measurement; [virt-qemu-run](references/virt-qemu-run.md) — run an independent, disposable QEMU guest
 
 ### libvirt — daemon owning the operation
 
 - [virtqemud](references/virtqemud.md), [virtlogd](references/virtlogd.md), [virtlockd](references/virtlockd.md) — VM lifecycle, logging, locking
 - [virtnetworkd](references/virtnetworkd.md), [virtnwfilterd](references/virtnwfilterd.md), [virtinterfaced](references/virtinterfaced.md) — virtual networks, NIC filters, interface API
 - [virtstoraged](references/virtstoraged.md), [virtsecretd](references/virtsecretd.md), [virtnodedevd](references/virtnodedevd.md) — volumes, storage credentials, host devices
+- [virtproxyd](references/virtproxyd.md) — route incoming management RPCs to the owning modular daemon
 
 ### virt-install and virt-manager
 
@@ -49,7 +52,16 @@ See also [VM networking](#vm-networking) for guest-specific network devices and 
 - `libosinfo`: [osinfo-query](references/osinfo-query.md), [osinfo-detect](references/osinfo-detect.md), [osinfo-install-script](references/osinfo-install-script.md) — profiles, media, unattended installation
 - `virtiofsd`: [virtiofsd](references/virtiofsd.md) — host directory sharing
 - `supermin`: [supermin](references/supermin.md) — appliance construction
-- `libnbd`: [nbdinfo](references/nbdinfo.md) — verify NBD exports
+
+### NBD block exports
+
+- Identify the export and its capabilities: [nbdinfo](references/nbdinfo.md). Read a small byte range: [nbddump](references/nbddump.md). Query a single connection programmatically: [nbdsh](references/nbdsh.md).
+- Copy an export into a raw image: [nbdcopy](references/nbdcopy.md). Present it as a local file without copying: [nbdfuse](references/nbdfuse.md).
+- Check for holes or request discard: [nbddiscard](references/nbddiscard.md). Check or write zeroes: [nbdzero](references/nbdzero.md).
+
+### SPICE clients
+
+`spice` supplies the server library used by QEMU; `spice-gtk` ships these three client commands. Choose by task: [spicy](references/spicy.md) for a graphical console, [spicy-screenshot](references/spicy-screenshot.md) for a single PPM frame, [spicy-stats](references/spicy-stats.md) for channel traffic. For folder sharing inside the guest see [spice-webdavd](references/spice-webdavd.md).
 
 ### VM networking
 

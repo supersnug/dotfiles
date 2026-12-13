@@ -1,0 +1,5 @@
+# nbdzero — check or zero logical blocks
+
+`nbdzero --check --offset 0K --length 4K "$nbd_uri"` asks whether the server marks the first 4096 bytes as zero. Use in-bounds offsets and lengths with binary unit suffixes; this installed build rejects bare byte counts. Do not round a requested range. The check uses block-status metadata rather than reading and comparing every byte: an unmarked extent is not proof that a nonzero byte was found. If metadata is unavailable, report the limitation.
+
+Unlike [nbddiscard](nbddiscard.md), the default write operation requests zero contents. Without `--check` it permanently replaces data; omitting both range options targets the entire export. Confirm the export identity, bounds, exclusive ownership and recovery source before a requested write, and retain the confirmation prompt. To verify actual byte values independently, read the specified range from the stable export. Logical zeroing does not erase other snapshots or physical copies. See `man nbdzero`.

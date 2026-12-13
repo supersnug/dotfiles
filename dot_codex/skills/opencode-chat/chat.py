@@ -219,6 +219,7 @@ def main():
     start = subs.add_parser("start", help="Create a session and queue a prompt from stdin")
     start.add_argument("--project", type=Path, required=True)
     start.add_argument("--title")
+    start.add_argument("--dot", choices=["open"], help="Invite the main session to a two-way Dot exchange")
     listing = subs.add_parser("list", help="Find existing chats (defaults to main, unarchived)")
     listing.add_argument("--project", type=Path)
     listing.add_argument("--search", help="Title contains this text")
@@ -241,6 +242,8 @@ def main():
             view.add_argument("--replies", action="store_true", help="Show only assistant text replies")
         elif name == "send":
             sub.add_argument("--steer", action="store_true", help="Steer active work instead of queueing")
+            sub.add_argument("--dot", choices=["open", "reply", "pause", "resume", "end"])
+            sub.add_argument("--exchange", help="Exchange ID for reply, pause, resume, or end")
         elif name == "answer":
             sub.add_argument("form", help="Pending form ID; pass a JSON answer map on stdin")
         elif name == "permission":
@@ -251,6 +254,8 @@ def main():
             sub.add_argument("model", metavar="PROVIDER/MODEL", help="A model from the models command")
             sub.add_argument("--variant", help="Optional variant listed for this model")
     args = parser.parse_args()
+    if args.command == "send" and bool(args.exchange) != (args.dot in ("reply", "pause", "resume", "end")):
+        parser.error("--exchange is required only for --dot reply, pause, resume, or end.")
     if getattr(args, "limit", 1) < 1:
         parser.error("--limit must be positive.")
     if args.command == "list":
@@ -283,8 +288,24 @@ def main():
             if parent:
                 parser.error(f"Cannot send directly to a subagent. Its parent session is {parent}.")
         delivery = "steer" if getattr(args, "steer", False) else "queue"
-        message = api("post", f"{path}/prompt", {"text": f"{PROMPT_SOURCE}\n{prompt}", "delivery": delivery})
-        output.update(state="queued", message=message["id"], delivery=message["delivery"])
+
+        def submit(text):
+            payload = {"text": text, "delivery": delivery}
+            if args.dot:
+                payload["skills"] = [{"id": "dot-chat"}]
+            message = api("post", f"{path}/prompt", payload)
+            return {"state": "queued", "message": message["id"], "delivery": message["delivery"]}
+
+        if args.dot:
+            sys.path.insert(0, str(Path.home() / ".config/opencode/skills/dot-chat"))
+            from exchange import transmit
+
+            def send_marked(marker, exchange):
+                return submit(f"{PROMPT_SOURCE}\n{marker}\n{prompt}")
+
+            output.update(transmit(session, args.dot, getattr(args, "exchange", None), send_marked))
+        else:
+            output.update(submit(f"{PROMPT_SOURCE}\n{prompt}"))
     elif args.command == "jobs":
         output["jobs"] = live_jobs(session)
     elif args.command == "status":

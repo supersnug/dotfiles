@@ -14,6 +14,9 @@ Use local shell commands on this CachyOS host. No MCP. Manage x86_64 QEMU/KVM gu
 | Task | Start here |
 |---|---|
 | Find, start or shut down a VM; inspect storage, snapshots or virtual networking | [virsh](references/virsh.md) |
+| Open a SPICE console, capture one display frame or measure channel traffic | [SPICE clients](utilities.md#spice-clients) |
+| Inspect, copy, mount or verify an NBD block export | [libnbd tools](utilities.md#nbd-block-exports) |
+| Check a remote libvirt TLS listener or its certificates | [virtproxyd](references/virtproxyd.md), [virt-pki-validate](references/virt-pki-validate.md) |
 | Trace a guest NIC, virtual switch, SSH transport or SPICE shared folder | [VM networking utilities](utilities.md#vm-networking) |
 | Diagnose a refused management connection, stuck client or busy daemon | [virt-admin](references/virt-admin.md): select the domain, network, storage or other owning daemon, then inspect its RPC server |
 | Explain a VM launch failure | [virt-host-validate](references/virt-host-validate.md), [virtqemud](references/virtqemud.md), [virtlogd](references/virtlogd.md) |

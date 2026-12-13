@@ -121,7 +121,7 @@ No subagent may begin its initial assigned work before recording `CONTEXT_LOADED
 7. Compare every present authoritative member with every other. If they materially contradict, show the narrow conflict with paths and quotations from authoritative files only, then stop and ask the user to resolve it. Apply the supplementary rules without asking about supplementary disagreements.
 8. Build an internal requirement manifest with stable provenance to every authoritative path, acceptance evidence, likely code areas, database implications, dependencies, supplementary context consulted, and any approved complete-PRD-absence limitation.
 9. Capture `BASE_SHA` with `git rev-parse HEAD` and record the initial worktree status. Never overwrite, revert, stage, or commit unrelated pre-existing changes.
-10. Choose a unique `RUN_ID` and append `IMPLEMENTATION_RUN_STARTED` with the objective, `BASE_SHA`, complete authoritative and supplementary manifests with per-path statuses, PRD root status, exact detail-member manifest or approved complete absence, initial worktree state, implementation scope, initial repair-cycle count of zero, Phase 7 invocation count of zero, and third-failure-warning status `not-issued` to `.temp/subagents.md` using the serialized append protocol below. Capture and verify its exact JSON span and retain that run-start span for every later phase. Repair cycles and Phase 7 invocations are run-scoped and must be recorded under this same `RUN_ID`. The helper creates `.temp/` and the ledger when needed. Never truncate existing history.
+10. Choose a unique `RUN_ID` and append `IMPLEMENTATION_RUN_STARTED` with the objective, `BASE_SHA`, complete authoritative and supplementary manifests with per-path statuses, PRD root status, exact detail-member manifest or approved complete absence, initial worktree state, implementation scope, initial repair-cycle count of zero, Phase 7 invocation count of zero, and repair-gate state `automatic-budget-unused` to `.temp/subagents.md` using the serialized append protocol below. Capture and verify its exact JSON span and retain that run-start span for every later phase. Repair cycles and Phase 7 invocations are run-scoped and must be recorded under this same `RUN_ID`. The helper creates `.temp/` and the ledger when needed. Never truncate existing history.
 
 Use this exact entry shape throughout:
 
@@ -223,9 +223,12 @@ CODE_REVIEW_FAILED
   -> DIAGNOSE_AND_REPAIR
   -> PARALLEL_VERIFICATION
 
-CODE_REVIEW_WARNING
+REPAIR_PAUSED
   -> AWAIT_USER_CONTINUATION
   -> DIAGNOSE_AND_REPAIR or STOPPED
+
+CODE_REVIEW_WARNING
+  -> AWAIT_USER_CONTINUATION
 ```
 
 `BLOCKED` is a recoverable coordination status regardless of author. A blocked, ambiguous, crashed, or unreachable agent does not stop the workflow. The orchestrator must evaluate the evidence, clarify work through the retained session, resolve prerequisites, or start another numbered repair cycle. Only an explicit user instruction to stop or cancel ends the workflow before success.
@@ -257,6 +260,8 @@ Coordination statuses in `.temp/subagents.md` are exact uppercase values:
 - `FINAL_ALIGNMENT_FAILED`
 - `FINAL_ALIGNMENT_SKIPPED`
 - `REPAIR_COMPLETE`
+- `REPAIR_PAUSED`
+- `REPAIR_CONTINUE_APPROVED`
 - `CONTEXT_LOADED`
 - `REQUEST_PROGRAMMER`
 - `REQUEST_DATABASE_ENGINEER`
@@ -358,20 +363,27 @@ Join the two results only after both are classified for the same diff:
 
 1. If `VERIFICATION_PHASE_COMPLETE` is `passed`, advance to the Parallel Verification Join.
 2. If `VERIFICATION_PHASE_COMPLETE` is `failed`, advance once to Diagnose and Repair with every finding from both agents. Test/TDD failures have higher priority: order all Test Engineer repair briefs and evidence before all Runtime Code Reviewer findings. A runtime finding that overlaps a test failure remains represented but uses the test failure as its primary evidence. Do not discard runtime findings because tests failed.
-3. If either result remains blocked, unresolved, or otherwise inconclusive, do not append `VERIFICATION_PHASE_COMPLETE`, advance, or infer success from the other result.
+3. If either result remains blocked, unresolved, or otherwise inconclusive, do not append `VERIFICATION_PHASE_COMPLETE`, advance, or infer success from the other result. Apply Phase 3’s one-recovery limit for the same unchanged assignment and boundary; preserve the other role’s valid result and pause if the missing result cannot be recovered.
 
 Retire both verification-batch task IDs immediately after a conclusive join or when abandoning the batch for repair. Never resume them against a changed diff or in a later verification batch.
 
 ## Phase 3: Diagnose and Repair
 
-Maintain one shared, monotonically increasing repair-cycle counter across test, runtime-review, final-alignment, and full-code-review failures. Repair cycles are unlimited. Code-review-triggered repairs remain under the same `RUN_ID`; Phase 3 increments this repair-cycle counter rather than starting another Implement run. The AI must never choose to stop because the count is high or because failures repeat; only the Phase 7 third-failure warning or another explicit user decision may stop or pause the run.
+### Run-scoped repair gate
+
+Keep one monotonically increasing repair-cycle counter across test, runtime, final-alignment, and final-review failures. Never reset it by changing phase, reviewer, model, chat, or commit. Before any numbered repair, include the candidate finding set and gate decision in the run ledger. Use stable IDs across rounds: deduplicate by axis, governing requirement or documented rule, affected behavior, and root cause, not wording, line number, or commit hash. Record confirmed fixed, disproven with evidence, still open, or invalidated by a later change. Keep optional improvement suggestions visible but separate from documented violations and specification failures.
+
+- Allow at most **three automatic repair cycles** across all phases in this run before a user checkpoint. One explicit continuation grants **one additional repair cycle**, not a reset or a blanket approval. Count launches, including unsuccessful ones. Existing repair counts and approval evidence survive compaction and handoffs.
+- Pause sooner if the same blocker or root cause returns in consecutive verification results without new diagnostic evidence, a proposed fix would undo a previously verified fix, there is no smaller covered repair, or classification/authority cannot be reconciled without a decision. Do not use a new agent or reworded finding to bypass a pause.
+- On pause append `REPAIR_PAUSED` with run ID, cycle count, exact open/closed evidence spans, the last verified endpoint, and the smallest next decision or repair. Report checks that still pass and what remains unverified. Wait for an explicit one-cycle continuation, an external prerequisite, or cancellation as applicable; do not queue background work. Record a continuation as `REPAIR_CONTINUE_APPROVED`. This is a resumable pause, not success, cancellation, or permission to waive a requirement.
+- This gate also applies to recoverable failures that enter Phase 3 from other phases, not only Phase 7. Do not reinterpret an inconclusive reviewer as a new implementation defect to manufacture a repair. For the same unchanged assignment/boundary, permit one recovery attempt using exact prior evidence; if still inconclusive, record the blocker and pause rather than repeatedly relaunching.
 
 Before each cycle:
 
 1. Read the exact retained `IMPLEMENTATION_RUN_STARTED` span and validate its `RUN_ID`, `BASE_SHA`, initialized manifests, and counter origin before incrementing and recording the repair counter. A missing or mismatched run-start span is `BLOCKED`.
 2. Build one complete ordered repair checklist from the failure source:
    - For parallel-verification failure, put every Test Engineer failure, TDD seam gap, red-evidence command, and test repair brief first, followed by every Runtime Code Reviewer finding.
-   - For full-code-review failure, include every Standards and Spec finding from both axes. Preserve each `STD-###` or `SPEC-###` ID and original axis, then order the combined checklist by `critical`, `high`, `medium`, and `low`. No severity may be skipped.
+   - For full-code-review failure, include every open confirmed Standards or Spec defect from both axes; preserve its stable ID, axis and severity. Order by `critical`, `high`, `medium`, and `low`. Report optional judgment-only suggestions separately; do not make them mandatory repairs or let them mask a concrete violation at any severity.
 3. Give every non-review item a stable finding ID and preserve links between overlapping evidence. A shared root cause may support one correction, but no finding may disappear from the checklist.
 4. Append fresh `PROGRAMMER_ASSIGNED` and `DATABASE_ENGINEER_ASSIGNED` cycle entries with the serialized helper for new Programmer and Database Engineer instances. Include the failure source, complete ordered checklist, numbered cycle identifier, complete authoritative and supplementary manifests, every applicable TDD seam ID, red-evidence command, expected/actual behavior, code-review axis and severity, exact authoritative or standards reference, regression-test shape, runtime failure path, affected paths, acceptance evidence, Programmer scope, exact editable migration paths, and mandatory helper path.
 5. Require each worker to process applicable checklist items in supplied order. For parallel verification, resolve all applicable test/TDD items before runtime-only items. For full code review, resolve critical before high, high before medium, and medium before low. Both workers must report every assigned finding ID as corrected, conclusively disproven with current evidence, or blocked; partial coverage cannot emit `REPAIR_COMPLETE`.
@@ -380,9 +392,9 @@ Before each cycle:
 
 Launch fresh Programmer and Database Engineer instances concurrently, retain their task IDs for this repair cycle, and use the complete event-driven request-registry and multi-prompt protocol from Phase 1. Resume only retained agents with concrete unresolved requests until the registry reaches a fixed point. Database Engineer may report `not-applicable` when the failure has no database path. On success, the orchestrator appends `REPAIR_COMPLETE` and `CODING_PHASE_COMPLETE`; on a recoverable blocker it clarifies with another prompt, resolves a prerequisite, or starts the next numbered repair cycle with fresh instances. Only the user may stop the run.
 
-Every successful repair returns to Parallel Test and Runtime Review, launching fresh instances of both agents concurrently against the repaired diff. Never verify only the failure source. A code-review-triggered repair then proceeds through Verification Join, the Final Alignment sizing gate and Final Alignment when not skipped, Cleanup and Commit, and a fresh Phase 7 invocation under the same `RUN_ID`.
+Every successful repair returns to Parallel Test and Runtime Review on the repaired diff and traverses Verification Join, the Final Alignment sizing gate and Final Alignment when not skipped, then Cleanup and Commit. A code-review-triggered repair returns to Phase 7 with the baseline record for scoped verification of its changes. Invoke the run-scoped repair gate again before any further numbered repair.
 
-After every unsuccessful repair, preserve the failure evidence and begin the next applicable diagnosis and repair cycle, incrementing its cycle number at the start as required above. Continue until verification succeeds or the user explicitly stops or cancels the run.
+After an unsuccessful repair, preserve the failure evidence and apply the run-scoped repair gate before launching another cycle.
 
 ## Phase 4: Parallel Verification Join
 
@@ -457,33 +469,16 @@ The orchestrator performs cleanup directly without delegating:
 
 Never delete, truncate, replace, archive, or reset `.temp/subagents.md` during cleanup or when a future Implement run begins. Every future run appends to the same ledger under a new `RUN_ID`; run-scoped inspection and coordination distinguish its signals from retained history. Record the resulting `IMPLEMENTATION_SHA` in both the retained final summary and active session context.
 
-## Phase 7: Full Code Review
+## Phase 7: Code Review and Repair Verification
 
-After validating the current run's `IMPLEMENTATION_COMMITTED` span and `IMPLEMENTATION_SHA`, the orchestrator increments this `RUN_ID`'s Phase 7 invocation count, appends `CODE_REVIEW_STARTED` with that attempt number and current `IMPLEMENTATION_SHA`, then invokes the `code-review` skill. Include the complete self-contained contents and provenance spans of every unexpired restriction change applicable to Standards or Spec review, or explicitly state `none`; the review agents receive this authority through their prompts and never inspect the ledger. Only the orchestrator invokes the skill; its internal Standards and Spec review subagents remain read-only and do not participate in Implement coordination.
+Validate the current run's `IMPLEMENTATION_COMMITTED` span and candidate `IMPLEMENTATION_SHA`. Invoke `code-review` in Implement Phase 7 mode with the immutable `BASE_SHA`, candidate endpoint, run ID, complete authoritative and supplementary manifests and read statuses, repository standards, forbidden `docs/features/` and `docs/increments/` contents, and every applicable unexpired restriction approval with its provenance, or `none`. Increment the Phase 7 invocation count and append `CODE_REVIEW_STARTED` with the reviewed endpoint and mode.
 
-Invoke `code-review` with:
+- **Initial baseline:** Review both axes across the complete committed range. Persist separate, stable-ID findings and compact coverage records by review unit in the run ledger as units complete. Record each unit’s authority, diff paths, evidence dependencies, and endpoint. Preserve findings even when another unit is incomplete. An incomplete baseline must be completed at the same endpoint or paused; it is not successful review.
+- **After repair:** Supply the last fully covered endpoint, exact open finding IDs and evidence, the repair delta to current HEAD, and the prior unit records. Recheck every open finding and changed or affected behavior, including repairs to tests and shared dependencies. Reuse unaffected coverage only when supported by unchanged authorities, reviewed paths and evidence dependencies. Uncertain carry-forward invalidates the unit; re-review only affected units. Do not automatically restart the whole baseline. If the scope cannot be bounded, pause with the coverage gap and ask whether to authorize a new full baseline.
+- **Reconcile:** Keep the two axes distinct; reuse stable IDs for repeated defects, and record both a cited requirement/rule and concrete evidence for new confirmed defects. A newly found defect counts when the repair introduced it, invalidated earlier coverage, or it is a clearly evidenced release blocker in the original scope. No unrelated cleanup, speculative smells, or new acceptance criteria. Report other new observations as follow-ups, not an expanding repair brief. A known unresolved confirmed defect is never marked passed just because it was not a permitted automatic repair.
+- **Advance or pause:** If both axes have valid coverage at the candidate endpoint, all prior confirmed defects are resolved, and no new confirmed defect blocks the result, append `CODE_REVIEW_PASSED` and `CODE_REVIEW_PHASE_COMPLETE` with coverage and endpoint. Otherwise record `CODE_REVIEW_FAILED` for proven defects, or `BLOCKED` for inconclusive coverage with its exact evidence. A repair must pass Phase 3's run-scoped gate. Optional suggestions are reported separately. If an out-of-delta confirmed defect needs a decision, or review coverage stays inconclusive after the bounded recovery, append `REPAIR_PAUSED` and wait rather than starting a fresh full review.
 
-- fixed point: `BASE_SHA`;
-- implementation endpoint: current `HEAD` / `IMPLEMENTATION_SHA`;
-- spec authorities: the complete authoritative manifest with per-path read status;
-- supplementary context: the complete supplementary manifest with per-path read status, explicitly non-authoritative;
-- forbidden sources: do not read `docs/features/` or `docs/increments/`;
-- the repository's documented standards sources.
-
-This is the broader two-axis Standards and Spec review. Validate that every finding has a stable `STD-###` or `SPEC-###` ID, original axis, explicit `critical`, `high`, `medium`, or `low` severity, concrete project evidence, and applicable standards or specification reference. Keep the reported axes separate, but account for every finding in the repair decision.
-
-If neither axis has a finding, append `CODE_REVIEW_PASSED` and `CODE_REVIEW_PHASE_COMPLETE` result `passed` with the attempt number, reviewed range, axis counts, and context evidence. Advance to the Final Report.
-
-If either axis has findings:
-
-1. Append `CODE_REVIEW_FAILED` with the attempt number, reviewed range, complete Standards and Spec reports, every stable finding ID, severity, path, evidence, and required correction. Do not omit low-severity findings.
-2. Build one combined repair checklist while preserving each finding's original axis. Order every critical finding first, then high, medium, and low. Within one severity, preserve the order returned inside each axis. Every item must later be corrected or conclusively disproven with current evidence before Phase 3 may emit `REPAIR_COMPLETE`.
-3. On failed attempts one and two, immediately enter Phase 3 under the same `RUN_ID`. Phase 3 alone increments the shared repair-cycle counter, creates fresh Programmer and Database Engineer instances for that coding cycle, and includes the complete code-review checklist in both applicable assignments.
-4. On every three failed attempts, append `CODE_REVIEW_WARNING` with the repeated-review history, unresolved finding counts by severity and axis, and the consequence that continuing starts another automatic repair and full verification cycle. Warn the user and ask whether to continue. Do not start repair until they answer.
-5. If the user approves, append `CODE_REVIEW_CONTINUE_APPROVED` with safe confirmation evidence and enter Phase 3 under the same `RUN_ID`. This approval does not cover later Phase 7 attempts in this run; warn again every three failed attempts. If the user declines, append `CODE_REVIEW_STOPPED` and `CODE_REVIEW_PHASE_COMPLETE` result `user-stopped`, preserve the ledger and findings, and stop as explicitly directed by the user.
-6. Every three failed attempts after the first three, when continuation was approved, warn the user again before entering Phase 3 under the same `RUN_ID`.
-
-Every code-review-triggered repair must traverse Phase 3, Parallel Test and Runtime Review, Verification Join, the Final Alignment sizing gate and Final Alignment when not skipped, Cleanup and Commit, and Phase 7 again. Never jump directly from repair to another code review, reuse stale verification or sizing evidence, skip a severity, amend a prior commit, create a new `RUN_ID`, or claim completion while any review finding remains unresolved.
+All subsequent repairs still traverse Phase 3, Parallel Test and Runtime Review, Verification Join, the Final Alignment sizing gate, Cleanup and Commit, and this phase. Never reuse stale test/alignment outcomes, waive confirmed defects, amend a prior commit, or create a new run ID just to reset counters. On explicit cancellation, preserve evidence and record `CODE_REVIEW_STOPPED` when this is the active phase.
 
 ## Final Report
 
@@ -494,7 +489,7 @@ Report:
 - authoritative-manifest paths, statuses, conflicts, and requirement coverage;
 - supplementary-manifest paths, statuses, and context coverage;
 - implementation and repair-cycle counts;
-- Phase 7 invocation count and whether the third-failure warning was issued or approved;
+- Phase 7 invocation count, baseline/recheck scope, and any repair pause or bounded continuation;
 - authoritative test commands and status;
 - runtime review status;
 - orchestrator final-alignment pass status and generated-file coverage summary, or skip basis with complete actual-file or line-derived proof;
@@ -503,4 +498,4 @@ Report:
 - full code-review Spec findings;
 - any residual risks, skipped checks, or environment limits.
 
-Do not claim success unless the generated tree validated, both agents passed the latest parallel-verification batch for the same diff, orchestrator final alignment either passed for every generated file and sanity check or emitted a fully evidenced `FINAL_ALIGNMENT_SKIPPED` for that diff, cleanup was safe, the latest implementation commit succeeded, and the latest Phase 7 invocation appended `CODE_REVIEW_PASSED` with no unresolved finding at any severity.
+Do not claim success unless the generated tree validated, both agents passed the latest parallel-verification batch for the same diff, orchestrator final alignment either passed for every generated file and sanity check or emitted a fully evidenced `FINAL_ALIGNMENT_SKIPPED` for that diff, cleanup was safe, the latest implementation commit succeeded, and the latest Phase 7 invocation appended `CODE_REVIEW_PASSED` with no unresolved confirmed defect at any severity. Report optional suggestions separately; missing or invalidated evidence is never a pass.

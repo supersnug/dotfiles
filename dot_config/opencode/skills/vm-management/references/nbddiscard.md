@@ -1,0 +1,5 @@
+# nbddiscard — check for holes or discard a known range
+
+On a verified export, `nbddiscard --check --offset 0K --length 4K "$nbd_uri"` reads allocation metadata for the first 4096 bytes without discarding. This installed build requires unit-suffixed offsets and lengths (`K`, `M`, etc.); plain `0` or `4096` fails to parse. Select an exactly representable range and confirm its positive length and end offset are within the disk: the tool can shorten an out-of-bounds range. A reported data offset means the server did not mark that extent as a hole; lack of block-status support means the check cannot answer.
+
+**Without `--check`, this is destructive.** With no length it acts from the offset to the end (the entire export by default). For a requested discard, establish exclusive ownership, the exact disposable range and recovery source before removing `--check`; retain the interactive confirmation. Read back allocation status on the same range. Discard is neither a guaranteed zero read nor secure erasure of underlying media. See `man nbddiscard`.
