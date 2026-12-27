@@ -1,6 +1,6 @@
 ---
 name: network-management
-description: Inspect, configure, verify and troubleshoot CachyOS host networking with local CLI tools for NetworkManager, iwd, Wi-Fi, routes, sockets, DNS/DHCP, DNSSEC, mDNS, firewalls, PPP, containers, BPF diagnostics, SSH, HTTP/TLS and network file services.
+description: Manage and troubleshoot CachyOS networking with NetworkManager, iwd, WireGuard, LLDP, routes, DNS/DHCP, DNSSEC, mDNS, firewalls, conntrack, PPP, containers, BPF, SSH, HTTP/TLS and network file services. Diagnose paths, packet captures, throughput and bandwidth use.
 ---
 
 # Host networking
@@ -14,9 +14,10 @@ Use the local shell, packaged utilities and local manuals. No MCP. `$ifname` mea
 | Choose a NetworkManager profile, join Wi-Fi, diagnose carrier or a blocked radio | [NetworkManager and interfaces](references/interfaces/index.md) · [nmcli](references/interfaces/nmcli.md) |
 | Identify the Wi-Fi manager or join a network using standalone iwd | [iwd ownership and configuration](references/interfaces/iwd.md) · [iwctl](references/interfaces/iwctl.md) |
 | Trace route selection, listeners, bridge membership, queues, NIC/driver state | [iproute2](references/iproute/index.md) · [netlink tools](references/netlink/index.md) · [ethtool](references/interfaces/ethtool.md) |
-| Test reachability, a socket or throughput | [Connectivity diagnostics](references/diagnostics/index.md) |
+| Trace a path, interpret a packet capture, test throughput or attribute bandwidth use | [Connectivity diagnostics](references/diagnostics/index.md) |
+| Inspect a WireGuard tunnel, identify an LLDP neighbor or calculate an IPv4 subnet | [Interfaces and link tools](references/interfaces/index.md) |
 | Resolve a name, inspect split DNS, configure DHCP, validate a BIND zone | [DNS and DHCP](references/dns/index.md) · [DNSSEC](references/dnssec/index.md) · [mDNS and DNS-SD](references/mdns/index.md) |
-| Inspect firewall policy, adjust a firewalld zone, check permanent configuration offline | [Firewall and compatibility tools](references/firewall/index.md) |
+| Inspect firewall policy or tracked flows, adjust a firewalld zone, check permanent configuration offline | [Firewall and connection tracking](references/firewall/index.md) |
 | Attribute local network behavior to an attached BPF program | [BPF diagnostics](references/bpf/index.md) |
 | Diagnose a point-to-point link, host namespace or container network | [PPP and PPPoE](references/ppp/index.md) · [Namespaces and containers](references/containers/index.md) · [iproute2](references/iproute/index.md) |
 | Diagnose remote login, file transfer, TLS negotiation or an HTTP response | [SSH and SFTP](references/ssh/index.md) · [HTTP and TLS](references/http-tls/index.md) |

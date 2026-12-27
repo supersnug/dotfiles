@@ -87,6 +87,8 @@ alias cleanch="sudo pacman -Scc"
 alias fixpacman="sudo rm /var/lib/pacman/db.lck"
 alias update="sudo pacman -Syu"
 alias cat="bat"
+alias sudo="sudo "
+alias sudoedit="EDITOR=nvim VISUAL=nvim sudoedit"
 if (( $+commands[eza] )); then
   alias ls="eza --icons=auto"
 fi

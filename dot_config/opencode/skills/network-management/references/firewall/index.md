@@ -18,6 +18,11 @@ The examples use local CLI tools. For an exact authorized command requiring root
 - [check.sh](firewalld-schema-check.md) — packaged XML schema validator.
 - [nft](nft.md) — native inspection, transactional edits, recovery and persistence.
 
+## Connection tracking
+
+- [conntrack](conntrack.md) — inspect a tracked flow, its NAT tuples or future events in one network namespace.
+- [conntrackd](conntrackd.md) — read statistics from an existing state replication or statistics daemon.
+
 ## Compatibility entry points (package `iptables`)
 
 Each row names the installed commands for that operation. Unsuffixed names here use nf_tables; `-legacy` is a separate kernel interface. ARP and bridge have no legacy binaries in this installation. For strictly passive discovery, start with `nft list tables`. As `man xtables-nft` demonstrates, even a compatibility `-L` on a fresh system can create its default table and chains.
